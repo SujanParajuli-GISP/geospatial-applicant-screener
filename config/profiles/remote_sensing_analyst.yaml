@@ -1,0 +1,23 @@
+# Role profile: Remote Sensing Analyst
+# Picks areas from config/skill_library.yaml and weights them. Weights are rescaled to total 100.
+profile: remote_sensing_analyst
+category: "Remote sensing & Earth observation"
+description: "Satellite/aerial/SAR imagery processing, classification and change detection, Earth Engine and Python, accuracy assessment."
+
+job:
+  title: "Remote Sensing Analyst"
+  applied_position: "Remote Sensing Analyst"
+  seniority_note: "Mid to senior analyst"
+
+areas:
+  - {id: remote_sensing, weight: 45}
+  - {id: spatial_coding, weight: 15}
+  - {id: geoai_ml, weight: 10}
+  - {id: domain_environmental, weight: 10}
+  - {id: spatial_analysis_modeling, weight: 10}
+  - {id: stakeholder, weight: 10}
+
+gates: [remote_sensing_tools, programming]
+
+signals:
+  min_years_expected: 3

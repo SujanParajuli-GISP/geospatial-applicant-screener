@@ -1,0 +1,24 @@
+Remote Sensing Analyst
+Meridian Earth Observation Group | Boulder, CO | Hybrid
+
+About us
+Meridian turns satellite data into decisions for agriculture and climate programs. We are a friendly team of 40 and offer great benefits.
+
+Responsibilities
+- Build and maintain imagery processing workflows for Sentinel-2, Landsat and Sentinel-1 SAR data in Google Earth Engine and Python.
+- Produce annual land cover maps and change detection products, and document accuracy assessment.
+- Apply atmospheric correction, cloud masking and spectral indices such as NDVI for crop and forest monitoring.
+- Present findings to clients and collaborate with data scientists on machine learning models.
+
+Required qualifications
+- Bachelor's or master's degree in remote sensing, geography or a related field.
+- 4+ years of experience processing and classifying satellite imagery.
+- Strong Python skills (rasterio, xarray) and experience with Google Earth Engine.
+- Experience with image classification, supervised learning and validation using reference data.
+
+Preferred
+- Experience with hyperspectral or thermal imagery and ENVI or eCognition.
+- Experience with deep learning (PyTorch) for segmentation.
+- Experience working with the Planet and Maxar commercial imagery.
+
+Equal opportunity employer. Benefits include health insurance and 401k.

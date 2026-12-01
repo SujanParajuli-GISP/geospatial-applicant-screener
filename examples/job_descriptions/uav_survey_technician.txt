@@ -1,0 +1,17 @@
+UAV Mapping and Survey Technician
+Summit Geomatics, Denver CO
+
+Duties
+- Plan and fly UAS missions for construction and mining clients, including ground control with GNSS RTK.
+- Process drone imagery in Pix4D or Agisoft Metashape into orthomosaics, DSM and point clouds, and check accuracy against survey control.
+- Process lidar point clouds (TerraScan, LP360) and deliver contours, DTMs and stockpile volumes.
+- Assist survey crews with total station and GNSS topographic surveys; draft in Civil 3D.
+
+Minimum qualifications
+- FAA Part 107 remote pilot certificate is required.
+- 2 years of experience in surveying, UAV mapping or photogrammetry.
+- Working knowledge of coordinate systems, datums and ground control.
+
+Preferred qualifications
+- Surveyor-in-training (EIT) status or progress toward licensure.
+- Experience with QGIS or ArcGIS Pro.

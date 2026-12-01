@@ -1,0 +1,16 @@
+TOMAS BERG
+Seattle, WA | 206-555-0190 | tomas.berg.demo@example.org
+
+EXPERIENCE
+Geospatial Developer, Marine Research Institute | 2019 - Present
+- Wrote Python and R scripts using GeoPandas, rasterio and xarray to process satellite sea-surface temperature and bathymetry rasters.
+- Built habitat suitability models and species distribution models for sea turtles and cetaceans from GPS tag data and survey effort tables.
+- Implemented QA/QC checks and data validation for multi-source field data (shapefiles, GPS tracks, CSV tables) before loading to a PostGIS database.
+- Maintained a file geodatabase and ArcGIS Online feature services for the research group.
+- Produced maps and figures for peer-reviewed publications and technical reports.
+
+EDUCATION
+M.S., Marine Science
+
+SKILLS
+Python, R, SQL, PostGIS, ArcGIS Pro, QGIS, GDAL

@@ -1,0 +1,24 @@
+# Role profile: GIS Manager / Team Lead
+# Picks areas from config/skill_library.yaml and weights them. Weights are rescaled to total 100.
+profile: gis_manager
+category: "Leadership"
+description: "Leading GIS teams and programs: strategy, budgets, vendors, enterprise architecture, stakeholder management."
+
+job:
+  title: "GIS Manager / Team Lead"
+  applied_position: "GIS Manager / Team Lead"
+  seniority_note: "Senior manager / team lead"
+
+areas:
+  - {id: project_leadership, weight: 30}
+  - {id: enterprise_gis, weight: 20}
+  - {id: stakeholder, weight: 15}
+  - {id: spatial_analysis_modeling, weight: 10}
+  - {id: data_integration, weight: 10}
+  - {id: spatial_coding, weight: 10}
+  - {id: data_engineering_cloud, weight: 5}
+
+gates: [gis_software]
+
+signals:
+  min_years_expected: 8

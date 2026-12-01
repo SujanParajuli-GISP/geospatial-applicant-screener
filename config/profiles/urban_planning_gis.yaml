@@ -1,0 +1,23 @@
+# Role profile: Planning / Local-Government GIS Analyst
+# Picks areas from config/skill_library.yaml and weights them. Weights are rescaled to total 100.
+profile: urban_planning_gis
+category: "Domain: planning & transportation"
+description: "Land-use and transportation analysis, parcels and addressing, census data, open data and public-facing maps."
+
+job:
+  title: "Planning / Local-Government GIS Analyst"
+  applied_position: "Planning / Local-Government GIS Analyst"
+  seniority_note: "Analyst to senior analyst"
+
+areas:
+  - {id: domain_urban_planning, weight: 30}
+  - {id: spatial_analysis_modeling, weight: 25}
+  - {id: enterprise_gis, weight: 15}
+  - {id: cartography_design, weight: 10}
+  - {id: spatial_coding, weight: 5}
+  - {id: stakeholder, weight: 15}
+
+gates: [gis_software]
+
+signals:
+  min_years_expected: 3

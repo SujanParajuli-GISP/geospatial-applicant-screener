@@ -1,0 +1,23 @@
+# Role profile: Cartographer / Map Designer
+# Picks areas from config/skill_library.yaml and weights them. Weights are rescaled to total 100.
+profile: cartographer
+category: "Cartography & visualization"
+description: "Map design and production for print and web, symbology and typography, design software, data visualization."
+
+job:
+  title: "Cartographer / Map Designer"
+  applied_position: "Cartographer / Map Designer"
+  seniority_note: "Mid to senior"
+
+areas:
+  - {id: cartography_design, weight: 55}
+  - {id: enterprise_gis, weight: 10}
+  - {id: data_integration, weight: 10}
+  - {id: spatial_coding, weight: 5}
+  - {id: domain_environmental, weight: 10}
+  - {id: stakeholder, weight: 10}
+
+gates: [cartography_tools]
+
+signals:
+  min_years_expected: 3

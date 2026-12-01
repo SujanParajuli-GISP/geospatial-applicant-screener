@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Scoring rubric{% endblock %}
+{% block content %}
+<h2 class="mb-1">Scoring rubric</h2>
+<p class="text-muted">Everything the screener scores against, read from <code>config/job_profile.yaml</code> (rubric <code>{{ rubric_hash }}</code>). Edit that file and restart to change it.</p>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-5">
+    <div class="card h-100"><div class="card-header fw-semibold">Decision thresholds</div>
+      <table class="table table-sm mb-0">
+        <tr><td>Highly Recommend</td><td>≥ {{ r['thresholds']['highly_recommend'] }}</td><td>moves forward</td></tr>
+        <tr><td>Recommend</td><td>≥ {{ r['thresholds']['recommend'] }}</td><td>moves forward</td></tr>
+        <tr><td>Keep on Hold</td><td>≥ {{ r['thresholds']['hold'] }}</td><td>human review</td></tr>
+        <tr><td>Reject</td><td>&lt; {{ r['thresholds']['hold'] }}</td><td>does not move forward</td></tr>
+      </table></div>
+  </div>
+  <div class="col-md-7">
+    <div class="card h-100"><div class="card-header fw-semibold">Must-have checks</div>
+      <ul class="list-group list-group-flush">
+        {% for g in r['gates'] %}<li class="list-group-item small"><strong>{{ g.name }}</strong><br><span class="text-muted">Failing message: {{ g.label }}</span></li>{% endfor %}
+      </ul>
+      <div class="card-footer small text-muted">Failing a check caps the recommendation at “Keep on Hold”.</div></div>
+  </div>
+</div>
+
+<div class="accordion" id="rub">
+{% for d in dims %}
+  <div class="accordion-item">
+    <h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#r{{ loop.index }}">
+      <span class="me-auto">{{ d.table_label }}</span><span class="badge bg-secondary me-2">{{ '%g'|format(d.weight) }}%</span>
+    </button></h2>
+    <div id="r{{ loop.index }}" class="accordion-collapse collapse" data-bs-parent="#rub"><div class="accordion-body">
+      <p>{{ d.description }}</p>
+      <p class="small text-muted"><strong>SOW:</strong> {{ d.sow }}<br><strong>Points for 10/10:</strong> {{ '%g'|format(d.target_points) }}</p>
+      <p class="small">{% for t in d.terms %}<span class="chip chip-miss">{{ t.label }} · {{ '%g'|format(t.points) }}</span> {% endfor %}</p>
+    </div></div>
+  </div>
+{% endfor %}
+</div>
+{% endblock %}

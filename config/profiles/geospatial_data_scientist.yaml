@@ -1,0 +1,24 @@
+# Role profile: Geospatial Data Scientist
+# Picks areas from config/skill_library.yaml and weights them. Weights are rescaled to total 100.
+profile: geospatial_data_scientist
+category: "Data science & engineering"
+description: "Machine learning and statistics on spatial data, Python/R stack, spatial modeling, pipelines and cloud."
+
+job:
+  title: "Geospatial Data Scientist"
+  applied_position: "Geospatial Data Scientist"
+  seniority_note: "Mid to senior"
+
+areas:
+  - {id: geoai_ml, weight: 35}
+  - {id: spatial_coding, weight: 15}
+  - {id: spatial_analysis_modeling, weight: 15}
+  - {id: data_engineering_cloud, weight: 15}
+  - {id: remote_sensing, weight: 5}
+  - {id: research_academic, weight: 5}
+  - {id: stakeholder, weight: 10}
+
+gates: [data_science_stack]
+
+signals:
+  min_years_expected: 3

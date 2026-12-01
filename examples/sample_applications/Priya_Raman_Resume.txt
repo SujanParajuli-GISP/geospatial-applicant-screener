@@ -1,0 +1,27 @@
+PRIYA RAMAN
+Silver Spring, MD | 301-555-0142 | priya.raman.demo@example.org
+
+PROFESSIONAL SUMMARY
+Senior GIS Analyst with 12 years of experience designing enterprise geodatabases and automating spatial workflows for federal natural-resource programs.
+
+EXPERIENCE
+Senior GIS Analyst, Coastal Science Contractor (NOAA Fisheries support) | 2017 - Present
+- Designed and administered an ArcGIS Enterprise deployment with ArcGIS Server, Portal, and a versioned enterprise geodatabase on PostgreSQL/PostGIS for protected species sightings and vessel traffic data.
+- Led a team of four GIS analysts and mentored two junior staff; established QA/QC guidelines for data transferred between contractors and federal agencies.
+- Built Python (ArcPy, GeoPandas, Rasterio) ETL pipelines that integrate shapefiles, GPS telemetry, geophysical survey data, and field notes into the geodatabase, reducing processing time by 70 percent.
+- Developed spatial models and 3D analysis of cumulative impacts on threatened and endangered species, including whale density surfaces and offshore wind overlap analysis.
+- Produced publication-quality cartographic products for technical reports on marine mammal distribution and anthropogenic threats.
+- Coordinated with agency stakeholders to gather requirements and recommended procedural changes that standardized metadata (FGDC) and archival of GIS datasets.
+
+GIS Specialist, State Department of Natural Resources | 2012 - 2017
+- Digitized and georeferenced legacy paper maps into the enterprise geodatabase and wrote SQL queries to validate attribute integrity.
+- Automated map production with ModelBuilder and Python scripts for wildlife habitat reports.
+
+EDUCATION
+M.S., Geography
+
+SKILLS
+ArcGIS Enterprise, ArcGIS Pro, Python, SQL, PostGIS, R, GDAL, FME, Survey123
+
+CERTIFICATIONS
+GISP; Esri Certified ArcGIS Enterprise Administrator

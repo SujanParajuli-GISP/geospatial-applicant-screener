@@ -1,0 +1,23 @@
+# Role profile: Geoscience / Energy GIS Specialist
+# Picks areas from config/skill_library.yaml and weights them. Weights are rescaled to total 100.
+profile: geology_energy_gis
+category: "Domain: geology & energy"
+description: "Geological and geophysical data, exploration and mining systems, oil and gas, renewable-energy siting."
+
+job:
+  title: "Geoscience / Energy GIS Specialist"
+  applied_position: "Geoscience / Energy GIS Specialist"
+  seniority_note: "Analyst to senior specialist"
+
+areas:
+  - {id: domain_geology_energy, weight: 35}
+  - {id: spatial_analysis_modeling, weight: 20}
+  - {id: enterprise_gis, weight: 15}
+  - {id: data_integration, weight: 10}
+  - {id: spatial_coding, weight: 10}
+  - {id: stakeholder, weight: 10}
+
+gates: [gis_software]
+
+signals:
+  min_years_expected: 3

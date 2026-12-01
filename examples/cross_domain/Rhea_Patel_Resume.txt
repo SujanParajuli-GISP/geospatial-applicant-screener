@@ -1,0 +1,22 @@
+RHEA PATEL
+Denver, CO | 720-555-0144 | rhea.patel.demo@example.org
+
+SUMMARY
+Survey and UAV mapping specialist, FAA Part 107 remote pilot, 6 years in construction and corridor mapping.
+
+EXPERIENCE
+UAV Mapping & Survey Specialist, Geomatics Firm | 2020 - Present
+- Planned and flew UAS missions with DJI Matrice and a Wingtra VTOL; processed imagery in Pix4D and Agisoft Metashape into orthomosaics, DSM and point clouds with RTK and PPK ground control, achieving 2 cm horizontal accuracy on checkpoints.
+- Processed airborne and UAV lidar point clouds in TerraScan and LP360: ground classification, bare earth DTM and contours, with QA/QC against USGS quality level specifications.
+- Performed GNSS RTK topographic and boundary surveys with Trimble and Leica receivers and a robotic total station; adjusted control networks with least squares in Trimble Business Center and drafted in Civil 3D.
+- Managed coordinate transformations between NAD83 State Plane and WGS84 and the NAVD88 vertical datum.
+- Calculated stockpile volumes and cut and fill for earthwork progress monitoring and delivered reports to clients.
+
+Survey Technician, Land Surveying Company | 2018 - 2020
+- Assisted survey crews with construction staking and as-built surveys; passed the Fundamentals of Surveying (EIT) exam.
+
+EDUCATION
+B.S., Geomatics
+
+SKILLS
+Pix4D, Metashape, TerraScan, LP360, Civil 3D, Trimble Business Center, GNSS, total station, QGIS

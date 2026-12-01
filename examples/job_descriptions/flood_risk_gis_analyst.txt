@@ -1,0 +1,21 @@
+Flood Risk GIS Analyst - Riverside County Water Agency
+
+Job summary
+The agency's floodplain management program needs a GIS analyst to support flood hazard mapping and hydrologic studies.
+
+Responsibilities
+- Delineate watersheds and prepare terrain and land cover inputs for HEC-RAS and HEC-HMS models.
+- Produce floodplain and inundation maps and update FEMA DFIRM products in ArcGIS Pro.
+- Manage stream gage and rainfall sensor data and automate processing with Python.
+- Respond to public inquiries and present at public meetings.
+
+Required
+- 3 years of GIS experience in hydrology, flood risk or water resources.
+- Proficiency in ArcGIS Pro and Python scripting.
+- Understanding of floodplain regulations, NFIP and FEMA mapping standards.
+
+Preferred
+- Certified Floodplain Manager (CFM) credential.
+- Experience with lidar-derived DEMs and Arc Hydro.
+
+The agency is an equal opportunity employer.

@@ -1,0 +1,23 @@
+# Role profile: Geospatial Data Engineer
+# Picks areas from config/skill_library.yaml and weights them. Weights are rescaled to total 100.
+profile: geospatial_data_engineer
+category: "Data science & engineering"
+description: "ETL and cloud pipelines, cloud-native geospatial formats, spatial databases, big-data processing and DevOps."
+
+job:
+  title: "Geospatial Data Engineer"
+  applied_position: "Geospatial Data Engineer"
+  seniority_note: "Mid to senior engineer"
+
+areas:
+  - {id: data_engineering_cloud, weight: 40}
+  - {id: web_gis_development, weight: 15}
+  - {id: spatial_coding, weight: 15}
+  - {id: data_integration, weight: 15}
+  - {id: enterprise_gis, weight: 5}
+  - {id: stakeholder, weight: 10}
+
+gates: [software_development]
+
+signals:
+  min_years_expected: 3

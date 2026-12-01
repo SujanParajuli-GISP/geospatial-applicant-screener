@@ -1,0 +1,24 @@
+# Role profile: Emergency / Humanitarian / Public-Health GIS Specialist
+# Picks areas from config/skill_library.yaml and weights them. Weights are rescaled to total 100.
+profile: emergency_humanitarian_gis
+category: "Domain: emergency & health"
+description: "Disaster response mapping, humanitarian and public-health analysis, OpenStreetMap, rapid field data collection."
+
+job:
+  title: "Emergency / Humanitarian / Public-Health GIS Specialist"
+  applied_position: "Emergency / Humanitarian / Public-Health GIS Specialist"
+  seniority_note: "Analyst to senior specialist"
+
+areas:
+  - {id: domain_emergency_humanitarian_health, weight: 35}
+  - {id: spatial_analysis_modeling, weight: 15}
+  - {id: remote_sensing, weight: 10}
+  - {id: data_integration, weight: 10}
+  - {id: spatial_coding, weight: 10}
+  - {id: cartography_design, weight: 10}
+  - {id: stakeholder, weight: 10}
+
+gates: [gis_software]
+
+signals:
+  min_years_expected: 3

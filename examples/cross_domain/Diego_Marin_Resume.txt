@@ -1,0 +1,22 @@
+DIEGO MARIN
+Austin, TX | 512-555-0188 | diego.marin.demo@example.org
+
+SUMMARY
+Full-stack GIS developer with 7 years building web mapping applications and geospatial APIs.
+
+EXPERIENCE
+Senior GIS Software Engineer, Mapping Platform Company | 2019 - Present
+- Built a React and TypeScript web mapping application with MapLibre GL and deck.gl that renders millions of features from vector tiles served by a PostGIS backed tile server.
+- Designed REST APIs in Python (FastAPI) and Node.js, published OGC services (WMS, WFS) through GeoServer, and wrote unit tests and CI/CD pipelines with GitHub Actions and Docker.
+- Migrated services to AWS with Kubernetes and Terraform; improved performance with caching and spatial indexing, cutting map load time by 60 percent.
+- Extended the ArcGIS Maps SDK for JavaScript and built Experience Builder widgets for enterprise customers.
+- Led a team of three engineers in an agile sprint process, running code reviews and mentoring junior developers.
+
+GIS Developer, State Transportation Agency | 2016 - 2019
+- Developed Leaflet and OpenLayers applications and automated data loading with Python and SQL.
+
+EDUCATION
+B.S., Computer Science
+
+SKILLS
+TypeScript, JavaScript, React, Python, PostGIS, GeoServer, Docker, Kubernetes, AWS, Git

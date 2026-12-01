@@ -1,0 +1,23 @@
+# Role profile: Survey / UAV / Photogrammetry / LiDAR Specialist
+# Picks areas from config/skill_library.yaml and weights them. Weights are rescaled to total 100.
+profile: surveyor_photogrammetrist
+category: "Survey, UAV & lidar"
+description: "GNSS and total-station survey, geodesy and control, UAV mapping and photogrammetry, lidar processing and QA."
+
+job:
+  title: "Survey / UAV / Photogrammetry / LiDAR Specialist"
+  applied_position: "Survey / UAV / Photogrammetry / LiDAR Specialist"
+  seniority_note: "Technician to senior specialist"
+
+areas:
+  - {id: surveying_geodesy, weight: 30}
+  - {id: photogrammetry_uav, weight: 25}
+  - {id: lidar_3d, weight: 20}
+  - {id: data_integration, weight: 10}
+  - {id: spatial_coding, weight: 5}
+  - {id: stakeholder, weight: 10}
+
+gates: [survey_mapping_tools]
+
+signals:
+  min_years_expected: 3

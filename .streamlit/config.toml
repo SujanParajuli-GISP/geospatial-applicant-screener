@@ -1,0 +1,17 @@
+[theme]
+primaryColor = "#6b4eea"
+backgroundColor = "#fbfaff"
+secondaryBackgroundColor = "#f1edff"
+textColor = "#1d0f4a"
+
+[server]
+maxUploadSize = 200
+enableXsrfProtection = true
+enableCORS = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"
+showErrorDetails = false

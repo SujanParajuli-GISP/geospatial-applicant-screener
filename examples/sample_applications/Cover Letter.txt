@@ -1,0 +1,7 @@
+Dear Hiring Manager,
+
+I am excited to apply for the GIS Support position. I enjoy making clear maps and working with colleagues in county government to answer their data questions. I am eager to learn Python and enterprise GIS.
+
+Sincerely,
+Marcus Hale
+marcus.hale.demo@example.org

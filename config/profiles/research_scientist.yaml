@@ -1,0 +1,23 @@
+# Role profile: Geospatial Research Scientist
+# Picks areas from config/skill_library.yaml and weights them. Weights are rescaled to total 100.
+profile: research_scientist
+category: "Research"
+description: "Peer-reviewed research, advanced spatial/ML methods, reproducible science, teaching and funding."
+
+job:
+  title: "Geospatial Research Scientist"
+  applied_position: "Geospatial Research Scientist"
+  seniority_note: "Postdoc to senior scientist"
+
+areas:
+  - {id: research_academic, weight: 30}
+  - {id: geoai_ml, weight: 20}
+  - {id: spatial_analysis_modeling, weight: 20}
+  - {id: remote_sensing, weight: 15}
+  - {id: spatial_coding, weight: 10}
+  - {id: stakeholder, weight: 5}
+
+gates: []
+
+signals:
+  min_years_expected: 3

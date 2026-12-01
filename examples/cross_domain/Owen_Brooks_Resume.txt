@@ -1,0 +1,22 @@
+OWEN BROOKS
+Seattle, WA | 206-555-0177 | owen.brooks.demo@example.org
+
+SUMMARY
+Geospatial data scientist with 6 years applying machine learning and spatial statistics to mobility and location data.
+
+EXPERIENCE
+Senior Data Scientist, Location Analytics Company | 2019 - Present
+- Trained gradient boosting and random forest models in Python (scikit-learn, XGBoost, GeoPandas) to forecast foot traffic from GPS traces; used spatial cross-validation to avoid leakage from spatial autocorrelation.
+- Built computer vision models in PyTorch for building footprint extraction from satellite imagery with U-Net semantic segmentation, and deployed them with Docker and MLflow on AWS SageMaker.
+- Applied geographically weighted regression, kriging and spatial statistics (Moran's I, Getis-Ord) to demographic data.
+- Designed ETL pipelines in Airflow and Spark that process terabytes of H3-indexed data stored as GeoParquet in S3, queried with SQL in BigQuery.
+- Presented model results to product stakeholders and published two peer-reviewed papers on mobility prediction.
+
+Data Analyst, Transportation Research Lab | 2017 - 2019
+- Performed spatial analysis and time-series forecasting on transit ridership using Python and R.
+
+EDUCATION
+Ph.D., Geography (Spatial Data Science)
+
+SKILLS
+Python, R, SQL, PyTorch, scikit-learn, GeoPandas, Spark, Airflow, Docker

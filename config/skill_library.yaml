@@ -1,0 +1,757 @@
+# ===========================================================================
+# Geospatial skill library
+#
+# A *profile* (config/profiles/*.yaml, or one built from a pasted job description) picks areas from this
+# library and gives each a weight. Everything else here is a default that a profile can override.
+#
+# Term syntax (inside an area's `terms`):
+#   t:   the phrase to find, case-insensitive. Spaces match space/hyphen/slash.
+#        A trailing * means "any word ending"   ->  "automat*" matches automate/automation
+#   p:   points for the first (distinct) hit of this term
+#   a:   optional list of aliases that count as the same term
+#   re:  true -> `t` is a raw regular expression (use for short/ambiguous words like R, SQL); add `name:` to label it
+#
+# Area fields: table_label (short, used in tables), label (used in the LLM prompt), weight (default; profiles override),
+#   target_points (evidence points that earn 10/10), sow / description (for people and the LLM), probe_label,
+#   cover_letter_dependent (true = left out of the total when no cover letter is supplied, see missing_cover_letter).
+# ===========================================================================
+
+version: 2
+
+# --------------------------------------------------------------------------- defaults (profiles may override any of these)
+missing_cover_letter:
+  note: "Cover letter not provided; score adjusted on a 90-point scale re-normalized to 100%."
+  # The dimension left out is the area flagged `cover_letter_dependent: true` in the profile. If the profile has none,
+  # nothing is re-normalized.
+
+# What each recommendation means for the pipeline / apps
+decisions:
+  advance: ["Highly Recommend", "Recommend"]     # moves forward to interview
+  review:  ["Keep on Hold"]                        # a person must look before deciding
+  decline: ["Reject"]                              # does not move forward on the written materials
+
+thresholds:                                  # applied to the final /100 score
+  highly_recommend: 85
+  recommend: 70
+  hold: 50                                   # below this -> Reject
+
+# Applied/list-style evidence and corroboration multipliers (see docs/DESIGN.md 4.2)
+evidence:
+  applied_min_words: 8        # a line with at least this many words counts as "applied" evidence
+  list_only_factor: 0.6       # factor when a term only appears in short, list-like lines
+  corroboration_factor: 1.15  # term seen in 2+ different documents
+  other_doc_factor: 0.5       # transcripts, articles, certificates...
+  cover_only_factor: 0.7      # term claimed only in a cover letter, never backed by resume/portfolio
+
+# Phrases removed before scoring so that merely naming the employer or position does not earn points.
+# Profiles add their own (employer name, job title).
+ignore_phrases: []
+
+# Ignored in COVER LETTERS only (applicants echo the agency named in the posting; a resume mention still counts)
+cover_letter_ignore_phrases: []
+
+# Informational signals (not part of the 100 points)
+signals:
+  leadership_regex: '\b(?:led|supervis\w+|mentor\w*|directed|oversaw|team\s+lead\w*|managed\s+(?:a\s+|the\s+|and\s+)?(?:team|staff|group|analysts?|interns?|technicians?|\d+)|lead(?:ing)?\s+(?:a|the|team|\d+))\b'
+  certifications:
+    - {name: "GISP", regex: '\bGISP\b'}
+    - {name: "Esri certification", regex: 'esri\s+(?:technical\s+)?certif\w+'}
+    - {name: "GIS certificate", regex: 'gis\s+certificate'}
+    - {name: "FAA Part 107 remote pilot", regex: 'part\s*107|remote\s+pilot'}
+    - {name: "Licensed surveyor (PLS/PSM)", regex: '\b(?:PLS|PSM|licensed\s+(?:land\s+)?surveyor|professional\s+land\s+surveyor)\b'}
+    - {name: "Professional Engineer (PE)", regex: '\b(?:P\.?E\.?|professional\s+engineer)\b'}
+    - {name: "PMP", regex: '\bPMP\b|project\s+management\s+professional'}
+    - {name: "Certified Floodplain Manager", regex: '\bCFM\b|certified\s+floodplain\s+manager'}
+    - {name: "ASPRS certification", regex: 'asprs\s+certif\w+|certified\s+photogrammetrist|certified\s+mapping\s+scientist'}
+  years_context_regex: 'gis|geospatial|geographic|arcgis|spatial|cartograph|remote sensing|lidar|photogrammetr|survey|uav|drone|geomatics|mapping'
+  min_years_expected: 5          # shown as a gap if stated/estimated years are lower
+
+# Minimum rule score for a candidate to be sent to the LLM in hybrid mode
+hybrid:
+  llm_min_rule_score: 35
+  disagreement_threshold: 25
+
+llm:
+  enabled: false                 # must also be allowed with --allow-llm
+  model: "claude-sonnet-5-5"
+  max_tokens: 16000
+  effort: medium                 # low | medium | high - cost/latency vs depth
+  max_input_chars: 60000
+  workers: 4
+  prompt_version: 2
+
+# --------------------------------------------------------------------------- must-have checks a profile can require
+# Failing a gate caps the recommendation at "Keep on Hold".
+gates:
+  esri_or_equivalent:
+    name: "Esri / ArcGIS (or QGIS) software"
+    label: "No evidence of ArcGIS/Esri (or QGIS) desktop/enterprise GIS software"
+    any_regex:
+      - 'arcgis|arcmap|arcpy|esri|arc\s?catalog|qgis'
+  programming:
+    name: "Python, R or SQL for spatial processing"
+    label: "No evidence of Python, R, or SQL for spatial data processing"
+    any_regex:
+      - '\bpython\b|\barcpy\b|\bsql\b|\bpostgis\b|\brstudio\b|\br\s+(?:programming|language|studio|package)\b|\btidyverse\b'
+  gis_software:
+    name: "GIS software (ArcGIS, QGIS or equivalent)"
+    label: "No evidence of GIS software such as ArcGIS/Esri, QGIS, GRASS, Global Mapper or MapInfo"
+    any_regex:
+      - 'arcgis|arcmap|arcpy|esri|qgis|grass\s+gis|global\s+mapper|mapinfo|geoserver|postgis|manifold'
+  software_development:
+    name: "Software development (Python, JavaScript, Java, C# or similar)"
+    label: "No evidence of software development in Python, JavaScript/TypeScript, Java, C#, Go or similar"
+    any_regex:
+      - '\bpython\b|javascript|typescript|\bjava\b|c#|\.net|\bgolang\b|\brust\b|\bphp\b|node\.?js'
+  data_science_stack:
+    name: "Data-science stack (Python/R and ML or statistics libraries)"
+    label: "No evidence of Python or R with data-science libraries (pandas, scikit-learn, PyTorch, tidyverse ...)"
+    any_regex:
+      - 'python|rstudio|tidyverse|\br\s+(?:programming|language|studio|package)|pandas|scikit|sklearn|pytorch|tensorflow|julia'
+  remote_sensing_tools:
+    name: "Remote-sensing / image-analysis tools"
+    label: "No evidence of remote-sensing software or platforms (ENVI, ERDAS, SNAP, Earth Engine, eCognition, QGIS/ArcGIS imagery, Python rasters)"
+    any_regex:
+      - 'envi\b|erdas|esa\s+snap|\bsnap\b|earth\s+engine|\bgee\b|ecognition|geomatica|rasterio|image\s+analyst|remote\s+sensing|landsat|sentinel|satellite\s+imagery'
+  survey_mapping_tools:
+    name: "Survey / photogrammetry / lidar tools"
+    label: "No evidence of surveying, GNSS, photogrammetry or lidar tools or methods"
+    any_regex:
+      - 'gnss|\bgps\b|\brtk\b|total\s+station|pix4d|metashape|agisoft|dronedeploy|photogrammetr|lidar|survey|\buav\b|\buas\b|drone|trimble|leica|civil\s*3d|autocad|point\s+cloud'
+  cartography_tools:
+    name: "Cartographic / design tools"
+    label: "No evidence of cartographic production or design tools (ArcGIS/QGIS layouts, Illustrator, InDesign, Mapbox Studio ...)"
+    any_regex:
+      - 'cartograph|map\s+design|map\s+production|illustrator|indesign|inkscape|mapbox|maplibre|arcgis|qgis|mapublisher'
+
+# --------------------------------------------------------------------------- skill areas
+areas:
+
+  enterprise_gis:
+    probe_label: "Database/Coding Probe"
+    table_label: "Enterprise GIS & Database Architecture"
+    label: "Enterprise GIS & Database Architecture"
+    weight: 30
+    target_points: 20
+    sow: "Enterprise GIS & database management; architectural design, creation, integrity and archival of environmental GIS databases; analog-to-digital conversions (Duties a, b, h)"
+    description: "Experience with the Esri suite (ArcGIS Enterprise, Pro, Server), spatial database design, schema integrity and archival workflows."
+    terms:
+      - {t: "arcgis enterprise", p: 4, a: ["portal for arcgis", "arcgis portal", "enterprise portal"]}
+      - {t: "arcgis server", p: 3, a: ["arcgis image server", "geoevent server", "map server"]}
+      - {t: "arcgis pro", p: 2}
+      - {t: "arcgis", p: 2, a: ["esri", "arcmap", "arccatalog"]}
+      - {t: "arcgis online", p: 1, a: ["agol"]}
+      - {t: "geodatabase", p: 3, a: ["file geodatabase", "enterprise geodatabase", "personal geodatabase", "arcsde", "sde", "gdb", "geodatabases"]}
+      - {t: "database design", p: 4, a: ["database architecture", "schema design", "data model*", "data architecture", "database schema", "design* a database", "design* databases", "entity relationship", "erd"]}
+      - {t: "postgis", p: 3, a: ["postgresql", "postgres"]}
+      - {t: "sql server", p: 2, a: ["oracle spatial", "oracle database", "mysql", "microsoft sql", "ms sql", "sqlite", "spatialite"]}
+      - {t: "versioning", p: 2, a: ["versioned", "replication", "geodatabase replication", "branch version*"]}
+      - {t: "data integrity", p: 2, a: ["integrity", "topology", "domains and subtypes", "attribute domains", "referential integrity"]}
+      - {t: "archiv*", p: 2, a: ["data management plan", "data lifecycle", "long-term storage", "data retention", "data repository"]}
+      - {t: "web gis", p: 2, a: ["feature service*", "map service*", "web map*", "rest api", "arcgis api for javascript", "experience builder", "web appbuilder", "arcgis dashboards", "storymaps", "hub site"]}
+      - {t: "gis administrat*", p: 2, a: ["system administrat*", "server administrat*", "portal administrat*", "gis manager", "gis architect*"]}
+      - {t: "digitiz*", p: 2, a: ["georeferenc*", "digital conversion", "analog to digital", "scanned maps", "hard copy maps", "paper maps", "heads-up digitiz*"]}
+      - {t: "data migration", p: 2, a: ["migrat*", "format conversion", "format conversions", "data conversion"]}
+      - {t: "gisp", p: 1, a: ["esri certif*", "gis professional certif*"]}
+
+  spatial_coding:
+    probe_label: "Database/Coding Probe"
+    table_label: "Spatial Analysis, Modeling & Coding"
+    label: "Spatial Analysis, Modeling & Coding"
+    weight: 30
+    target_points: 28
+    sow: "Spatial analysis and environmental modeling; 3D/spatial analysis; cumulative impacts; coding, automation and scripting (Duties f, g)"
+    description: "Proficiency in Python, R or SQL for spatial processing, 3D/spatial analysis, predictive modeling and automated data pipelines (ETL)."
+    terms:
+      - {t: "python", p: 4}
+      - {t: "arcpy", p: 3, a: ["arcgis notebooks", "arcgis api for python", "arcgis python api"]}
+      - {t: "geopandas", p: 3, a: ["shapely", "fiona", "pyproj", "cartopy", "folium"]}
+      - {t: "rasterio", p: 2, a: ["xarray", "netcdf4", "rioxarray", "gdal", "ogr2ogr", "numpy", "scipy", "scikit-learn", "sklearn"]}
+      - {t: "pandas", p: 1, a: ["jupyter", "anaconda"]}
+      - {t: '\bsql\b', re: true, name: "SQL", p: 3, a: ["spatial sql", "postgis queries", "tsql", "plsql"]}
+      - {t: '(?-i:\bR\b)(?=\s*(?:,|and|/)\s*(?:python|sql|matlab|sas|stata|spss|julia|java|arcgis))|(?-i:\bR\b)\s+(?:programming|studio|language|packages?|scripts?|code)|\brstudio\b|\btidyverse\b|(?:python|sql|matlab|sas|stata|spss|julia)\s*(?:,|and|/)\s*(?-i:R\b)(?!\s*&)', re: true, name: "R", p: 3}
+      - {t: "javascript", p: 1, a: ["typescript", "node.js", "react"]}
+      - {t: "modelbuilder", p: 2, a: ["model builder", "geoprocessing", "geoprocessing tool*", "python toolbox", "script tool*"]}
+      - {t: "automat*", p: 3, a: ["scripting", "scripted", "batch process*", "workflow automation"]}
+      - {t: "etl", p: 3, a: ["data pipeline*", "pipeline*", "fme", "safe software", "extract, transform", "extract transform", "airflow", "data workflow*"]}
+      - {t: "spatial model*", p: 4, a: ["geospatial model*", "habitat model*", "species distribution model*", "predictive model*", "maxent", "suitability model*", "environmental model*", "risk model*", "hydrologic model*", "agent-based", "random forest", "machine learning", "deep learning"]}
+      - {t: "spatial analys*", p: 2, a: ["geospatial analys*", "spatial statistic*", "geostatistic*", "hot spot analysis", "kernel density", "interpolat*", "network analysis", "overlay analysis", "spatial join*", "cluster analysis"]}
+      - {t: "3d analys*", p: 3, a: ["3d model*", "3d visuali*", "arcgis 3d", "3d analyst", "lidar", "point cloud*", "digital elevation", "bathymetr*", "volumetric", "arcgis geoanalytics", "scene layer*", "arcgis pro 3d"]}
+      - {t: "cumulative impact*", p: 3, a: ["cumulative effect*", "cumulative impacts analysis", "impact assessment", "impact analysis"]}
+      - {t: "remote sensing", p: 2, a: ["satellite imagery", "image classification", "multispectral", "hyperspectral", "sentinel", "landsat", "google earth engine", "envi", "erdas"]}
+      - {t: "git", p: 1, a: ["github", "version control", "docker", "aws", "azure", "cloud computing"]}
+
+  data_integration:
+    probe_label: "Environmental/Analysis Probe"
+    table_label: "Data Integration & QA/QC"
+    label: "Data Integration & Multi-Source Handling"
+    weight: 20
+    target_points: 18
+    sow: "Integrate multi-source data (shapefiles, GPS, geophysical, field measurements, hard copy maps, tables); data transfer between contractors and federal agencies; QA/QC guidelines (Duties c, d, h)"
+    description: "Experience ingesting, cleaning and reconciling diverse formats under rigorous QA/QC guidelines."
+    terms:
+      - {t: "qa/qc", p: 4, a: ["qaqc", "quality assurance", "quality control", "qa qc", "data validation", "data quality", "validation rules", "topology check*", "quality check*", "data verification", "error checking"]}
+      - {t: "data integration", p: 3, a: ["integrat* data", "integrat* multiple", "integrat* diverse", "multi-source", "multiple sources", "disparate", "heterogeneous", "data fusion", "data harmoniz*", "data consolidation", "data aggregation", "ingest*"]}
+      - {t: "shapefile*", p: 2, a: ["geojson", "kml", "kmz", "gpx", "geotiff", "file formats", "data formats", "multiple formats", "feature class*", "csv", "netcdf", "ogc", "wms", "wfs"]}
+      - {t: "gps", p: 2, a: ["gnss", "trimble", "garmin", "rtk", "gps data", "telemetry", "tracking data", "ais data", "satellite tag*"]}
+      - {t: "field data", p: 2, a: ["field measurement*", "field notes", "field collection", "field survey*", "data collection", "survey123", "collector for arcgis", "field maps", "fieldmaps", "avenza", "epicollect", "odk", "mobile data collection", "ground truth*"]}
+      - {t: "data clean*", p: 2, a: ["data cleansing", "cleaning data", "data wrangling", "data prep*", "reconcil*", "data standardiz*", "normaliz*", "deduplicat*", "preprocess*", "pre-process*"]}
+      - {t: "raster and vector", p: 2, a: ["raster data", "vector data", "raster/vector", "vector and raster", "gridded data"]}
+      - {t: "geophysical", p: 2, a: ["sonar", "multibeam", "side-scan", "acoustic data", "seismic", "magnetometer", "echosounder", "hydroacoustic", "survey data"]}
+      - {t: "coordinate system*", p: 2, a: ["projection*", "datum", "datums", "reproject*", "transformation*", "crs", "epsg", "spatial reference"]}
+      - {t: "metadata", p: 2, a: ["fgdc", "iso 19115", "iso 19139", "data dictionary", "data documentation", "data catalog*", "lineage"]}
+      - {t: "data sharing", p: 2, a: ["data transfer*", "data delivery", "data deliverable*", "interoperab*", "data exchange", "open data", "data publishing", "data distribution", "contractor*"]}
+      - {t: "data standards", p: 2, a: ["standards and guidelines", "data governance", "standard operating procedure*", "sops", "naming convention*", "guidelines"]}
+      - {t: "tabular data", p: 1, a: ["excel", "spreadsheet*", "database tables", "attribute tables", "table joins", "microsoft access"]}
+
+  environmental_carto:
+    probe_label: "Environmental/Analysis Probe"
+    table_label: "Environmental Domain & Cartography"
+    label: "Environmental Domain & Cartographic Reporting"
+    weight: 10
+    target_points: 20
+    sow: "Environmental / natural-resource / federal-agency settings; hard- and soft-copy maps for reports on protected species, anthropogenic threats and oceanographic features (Duty e)"
+    description: "Experience in environmental, natural resource or federal-agency settings and professional cartographic output for technical reports."
+    terms:
+      - {t: "protected species", p: 4, a: ["threatened and endangered", "endangered species", "esa-listed", "esa listed", "marine mammal*", "sea turtle*", "cetacean*", "whale*", "protected resources", "mmpa", "marine mammal protection act", "endangered species act", "seabird*", "sharks", "fisheries", "listed species", "critical habitat", "wildlife"]}
+      - {t: "noaa", p: 4, a: ["nmfs", "national marine fisheries", "boem", "bureau of ocean energy", "fish and wildlife service", "usfws", "usgs", "u.s. geological survey", "epa", "environmental protection agency", "army corps", "usace", "federal agenc*", "federal government", "department of the interior", "bureau of land management", "blm", "forest service", "national park*", "nps", "department of defense", "dod", "navy", "coast guard", "usda", "fema", "nasa", "state agency", "state department of natural resources", "fish and game", "dnr"]}
+      - {t: "environmental", p: 2, a: ["ecolog*", "natural resource*", "conservation", "habitat*", "biodiversity", "biolog*", "wetland*", "forestry", "watershed*", "water quality", "climate", "sustainab*", "land management"]}
+      - {t: "oceanograph*", p: 2, a: ["marine", "coastal", "ocean", "bathymetr*", "sea surface", "benthic", "estuar*", "offshore", "nautical", "hydrograph*"]}
+      - {t: "cartograph*", p: 4, a: ["map design", "map production", "map layout*", "publication-quality", "publication quality", "thematic map*", "map series", "map product*", "map symbology", "atlas", "print-ready", "geographic communication", "poster maps", "cartographer"]}
+      - {t: "technical report*", p: 2, a: ["scientific report*", "peer-reviewed", "peer reviewed", "publication*", "published", "manuscript*", "white paper*", "reports for", "report figures", "figures for", "environmental report*"]}
+      - {t: "anthropogenic", p: 2, a: ["vessel traffic", "ship strike*", "offshore wind", "noise", "bycatch", "human activit*", "stressors", "threats", "oil and gas", "shipping"]}
+      - {t: "environmental impact", p: 2, a: ["nepa", "eis", "environmental assessment*", "section 7", "biological opinion*", "permitting", "regulatory compliance", "mitigation"]}
+      - {t: "species distribution", p: 1, a: ["abundance", "density estimat*", "survey effort", "land use", "land cover", "habitat suitability"]}
+
+  stakeholder:
+    probe_label: "Stakeholder Probe"
+    cover_letter_dependent: true
+    table_label: "Stakeholder Collaboration"
+    label: "Stakeholder Collaboration & Communication"
+    weight: 10
+    target_points: 20
+    sow: "Develop and maintain working relationships with stakeholders; coordinate data capture/analysis; integrate Enterprise GIS with planning; recommend procedural changes (Duties i, j, k)"
+    description: "Evidence of cross-functional coordination, working with external stakeholders and agencies, translating technical requirements into actionable workflows."
+    terms:
+      - {t: "stakeholder*", p: 3, a: ["external partner*", "partner agenc*", "interagency", "inter-agency", "multi-agency", "client*", "customer*", "end user*", "end-user*", "users across"]}
+      - {t: "collaborat*", p: 2, a: ["cooperat*", "partnership*", "worked closely", "worked with", "liaison", "teamwork"]}
+      - {t: "coordinat*", p: 2, a: ["cross-functional", "cross functional", "interdisciplinary", "multidisciplinary", "multi-disciplinary", "project manag*", "program manag*", "project coordinat*"]}
+      - {t: "requirements", p: 3, a: ["requirements gathering", "user requirements", "business requirements", "needs assessment", "translat* requirements", "scoping", "needs analysis", "user needs", "specifications"]}
+      - {t: "led", p: 2, a: ["team lead*", "lead*", "supervis*", "mentor*", "managed a team", "manag* a team", "managed staff", "direct* a team", "oversaw", "oversee*", "directed"]}
+      - {t: "train*", p: 2, a: ["workshop*", "taught", "instruct*", "onboarding", "knowledge transfer", "documentation", "user guide*", "tutorial*", "capacity building"]}
+      - {t: "presentation*", p: 1, a: ["briefing*", "communicat*", "conference", "talks", "public meeting*", "outreach", "briefed"]}
+      - {t: "workflow*", p: 2, a: ["process improvement", "streamlin*", "recommend*", "best practice*", "standard operating", "procedure*", "improved efficiency", "reduced time", "optimiz*"]}
+      - {t: "planning", p: 1, a: ["strategic plan*", "long-term plan*", "roadmap*", "short-term plan*", "decision support", "decision-making", "enterprise planning"]}
+
+
+
+  # ======================================================================================
+  # Additional geospatial skill areas (technical)
+  # ======================================================================================
+
+  remote_sensing:
+    table_label: "Remote Sensing & Image Analysis"
+    label: "Remote Sensing & Image Analysis"
+    weight: 20
+    target_points: 26
+    sow: "Acquire, process and analyse satellite, aerial and radar imagery to produce information products"
+    description: "Processing and classifying optical, thermal, hyperspectral and SAR imagery, change detection and time-series analysis, with image-analysis software or cloud platforms."
+    terms:
+      - {t: "remote sensing", p: 3, a: ["earth observation", "satellite imagery", "satellite data", "aerial imagery", "imagery analysis", "image analysis"]}
+      - {t: "landsat", p: 2, a: ["sentinel-2", "sentinel", "modis", "viirs", "planetscope", "worldview", "naip", "maxar", "aster"]}
+      - {t: "multispectral", p: 2, a: ["hyperspectral", "thermal imagery", "thermal infrared", "spectral", "panchromatic", "pan-sharpen*"]}
+      - {t: '(?-i:\bSAR\b)|synthetic[\s-]aperture|\binsar\b|sentinel[\s-]1|radar (?:imagery|data|backscatter)', re: true, name: "SAR / radar", p: 3}
+      - {t: "image classification", p: 3, a: ["supervised classification", "unsupervised classification", "land cover classification", "land cover mapping", "land use classification", "object-based image analysis", "obia", "ecognition", "pixel-based", "image segmentation"]}
+      - {t: "change detection", p: 3, a: ["time series analysis", "multi-temporal", "multitemporal", "temporal analysis", "trend analysis", "deforestation", "land cover change"]}
+      - {t: "google earth engine", p: 3, a: ["earth engine", "geemap", "planetary computer", "sentinel hub", "openeo", "stac", "cloud-based remote sensing"]}
+      - {t: "envi", p: 2, a: ["erdas imagine", "erdas", "esa snap", "snap toolbox", "pci geomatica", "geomatica", "idrisi", "terrset", "orfeo toolbox", "image analyst"]}
+      - {t: "ndvi", p: 2, a: ["vegetation index", "vegetation indices", "spectral index", "spectral indices", "evi", "savi", "ndwi", "band math", "band ratio*", "tasseled cap", "land surface temperature"]}
+      - {t: "atmospheric correction", p: 2, a: ["radiometric calibration", "radiometric correction", "geometric correction", "orthorectif*", "surface reflectance", "sen2cor", "flaash", "cloud mask*", "image preprocessing", "co-registration"]}
+      - {t: "accuracy assessment", p: 2, a: ["confusion matrix", "kappa", "validation samples", "ground truth*", "reference data", "training samples", "training data"]}
+      - {t: "python", p: 2, a: ["rasterio", "xarray", "gdal", "arcpy", "numpy", "rioxarray", "scikit-learn", "r programming"]}
+      - {t: "deep learning", p: 2, a: ["convolutional neural network*", "cnn", "u-net", "semantic segmentation", "pytorch", "tensorflow", "machine learning", "random forest", "xgboost"]}
+      - {t: "lidar", p: 1, a: ["dem", "dsm", "dtm", "elevation model*", "terrain model*", "photogrammetr*"]}
+      - {t: "crop mapping", p: 2, a: ["crop type", "forest monitoring", "canopy cover", "wetland mapping", "water body mapping", "coastal mapping", "burn severity", "flood mapping", "urban growth", "land degradation", "soil moisture", "evapotranspiration", "biomass"]}
+
+  geoai_ml:
+    table_label: "Geospatial Data Science & Machine Learning"
+    label: "Geospatial Data Science & Machine Learning"
+    weight: 25
+    target_points: 26
+    sow: "Build, validate and deploy statistical and machine-learning models on spatial data"
+    description: "Python-based data science on spatial data: machine/deep learning, spatial statistics, feature engineering, model validation and deployment."
+    terms:
+      - {t: "machine learning", p: 3, a: ["deep learning", "neural network*", "supervised learning", "unsupervised learning", "predictive model*", "artificial intelligence", "geoai"]}
+      - {t: "python", p: 3, a: ["pandas", "numpy", "jupyter", "scikit-learn", "scipy", "statsmodels", "matplotlib", "seaborn"]}
+      - {t: "geopandas", p: 2, a: ["shapely", "rasterio", "xarray", "pyproj", "osmnx", "pysal", "esda", "libpysal", "cartopy", "folium", "kepler.gl", "geoparquet"]}
+      - {t: "pytorch", p: 3, a: ["tensorflow", "keras", "torchgeo", "detectron2", "yolo", "hugging face", "transformers", "mlflow"]}
+      - {t: "computer vision", p: 3, a: ["object detection", "semantic segmentation", "instance segmentation", "image segmentation", "u-net", "cnn", "convolutional", "building footprint extraction", "feature extraction"]}
+      - {t: "random forest", p: 2, a: ["xgboost", "gradient boost*", "lightgbm", "support vector", "k-means", "clustering", "dbscan", "regression model*", "classification model*"]}
+      - {t: "spatial statistics", p: 3, a: ["geostatistic*", "kriging", "spatial autocorrelation", "moran", "getis", "gwr", "geographically weighted", "spatial regression", "spatial econometric*", "point pattern", "bayesian", "hierarchical model*"]}
+      - {t: "feature engineering", p: 2, a: ["model validation", "cross-validation", "hyperparameter*", "model evaluation", "model performance", "model training", "train* models", "rmse", "precision and recall"]}
+      - {t: '\bsql\b', re: true, name: "SQL", p: 2, a: ["postgis", "bigquery", "duckdb", "spark", "sedona"]}
+      - {t: "time series", p: 2, a: ["forecasting", "anomaly detection", "trajectory analysis", "mobility data", "gps traces", "movement data", "spatio-temporal", "spatiotemporal"]}
+      - {t: "mlops", p: 2, a: ["model deployment", "deploy* models", "docker", "airflow", "production model*", "model serving", "sagemaker", "vertex ai", "azure ml", "databricks"]}
+      - {t: "remote sensing", p: 2, a: ["satellite imagery", "earth engine", "google earth engine", "sentinel", "landsat", "earth observation"]}
+      - {t: "natural language processing", p: 1, a: ["nlp", "large language model*", "llm", "geocoding", "address matching", "embeddings"]}
+      - {t: "peer-reviewed", p: 1, a: ["publication*", "research", "thesis", "conference"]}
+
+  web_gis_development:
+    table_label: "Web GIS & Software Development"
+    label: "Web GIS & Software Development"
+    weight: 30
+    target_points: 28
+    sow: "Design, build, test and maintain web mapping applications, geospatial services and APIs"
+    description: "Software engineering for geospatial: web mapping libraries, OGC services, APIs, spatial databases, testing and DevOps."
+    terms:
+      - {t: "javascript", p: 3, a: ["typescript", "node.js", "nodejs", "html5", "css3", "jquery"]}
+      - {t: "react", p: 2, a: ["vue", "angular", "svelte", "next.js", "front-end", "frontend", "single page app*"]}
+      - {t: "leaflet", p: 3, a: ["openlayers", "mapbox", "maplibre", "cesium", "deck.gl", "d3.js", "turf.js", "three.js"]}
+      - {t: "arcgis api for javascript", p: 3, a: ["arcgis maps sdk", "maps sdk for javascript", "arcgis js api", "experience builder", "web appbuilder", "arcgis rest api", "calcite"]}
+      - {t: "web mapping", p: 3, a: ["web gis", "webgis", "web map*", "interactive map*", "map application*", "geospatial web app*", "web app*", "dashboard*"]}
+      - {t: "geoserver", p: 3, a: ["mapserver", "qgis server", "mapproxy", "tile server", "vector tiles", "mbtiles", "pmtiles", "tippecanoe", "titiler", "wms", "wfs", "wmts", "ogc api", "ogc services"]}
+      - {t: "rest api", p: 2, a: ["restful", "graphql", "microservice*", "web service*", "openapi", "swagger", "geojson", "endpoints"]}
+      - {t: "postgis", p: 3, a: ["postgresql", "postgres", "spatial database*", "spatial sql", "spatialite", "mongodb", "elasticsearch"]}
+      - {t: "python", p: 2, a: ["django", "flask", "fastapi", "geodjango", "java", "c#", ".net", "golang", "rust", "php"]}
+      - {t: "docker", p: 2, a: ["kubernetes", "ci/cd", "github actions", "jenkins", "gitlab ci", "terraform", "devops", "containeri*", "aws", "azure", "serverless", "lambda"]}
+      - {t: "git", p: 2, a: ["github", "version control", "code review*", "pull request*", "unit test*", "pytest", "jest", "automated test*", "test-driven"]}
+      - {t: "agile", p: 2, a: ["scrum", "kanban", "sprint*", "jira", "sdlc", "software engineer*", "full-stack", "full stack", "backend", "back-end"]}
+      - {t: "scalab*", p: 1, a: ["performance optimi*", "caching", "load test*", "large datasets"]}
+      - {t: "responsive design", p: 1, a: ["wcag", "section 508", "accessibility", "mobile app*", "react native", "flutter", "pwa", "offline"]}
+      - {t: "open source", p: 1, a: ["qgis plugin*", "plugin*", "sdk*", "npm", "pypi"]}
+
+  data_engineering_cloud:
+    table_label: "Geospatial Data Engineering & Cloud"
+    label: "Geospatial Data Engineering & Cloud"
+    weight: 25
+    target_points: 26
+    sow: "Build and operate scalable geospatial data pipelines, storage and cloud infrastructure"
+    description: "ETL/ELT pipelines, cloud platforms, cloud-native geospatial formats, big-data processing, spatial databases and DevOps."
+    terms:
+      - {t: "etl", p: 3, a: ["elt", "data pipeline*", "pipelines", "data ingestion", "ingest*", "batch processing", "orchestrat*", "airflow", "prefect", "dagster", "nifi", "dbt"]}
+      - {t: "fme", p: 2, a: ["safe software", "fme server", "talend", "informatica", "ssis", "azure data factory"]}
+      - {t: "aws", p: 3, a: ["amazon web services", "s3", "ec2", "lambda", "azure", "gcp", "google cloud", "cloud platform*", "cloud-native", "cloud infrastructure", "cloudformation"]}
+      - {t: "cloud-optimized geotiff", p: 3, a: ["cog", "stac", "zarr", "geoparquet", "parquet", "flatgeobuf", "pmtiles", "netcdf", "hdf5", "data cube*", "openeo", "planetary computer"]}
+      - {t: "spark", p: 3, a: ["apache sedona", "sedona", "databricks", "dask", "hadoop", "big data", "bigquery", "snowflake", "redshift", "athena", "distributed", "terabyte*", "petabyte*"]}
+      - {t: "postgis", p: 3, a: ["spatial database*", "geodatabase", "sql server", "oracle spatial", "database administration", "database design", "schema design", "query optimi*", "partition*", "replication"]}
+      - {t: '\bsql\b', re: true, name: "SQL", p: 2}
+      - {t: "python", p: 2, a: ["pandas", "pyspark", "sqlalchemy", "geopandas", "gdal", "ogr", "bash", "shell script*", "powershell", "scala"]}
+      - {t: "docker", p: 3, a: ["kubernetes", "helm", "containeri*", "terraform", "infrastructure as code", "ansible", "ci/cd", "github actions", "jenkins", "devops", "gitops"]}
+      - {t: "data lake", p: 2, a: ["data warehouse", "lakehouse", "data catalog*", "data governance", "master data", "data model*", "data architecture", "metadata management", "data lineage", "data quality"]}
+      - {t: "api", p: 2, a: ["rest api", "apis", "web service*", "ogc api", "wfs", "wms", "microservice*", "streaming", "kafka", "real-time", "real time", "iot", "telemetry", "mqtt"]}
+      - {t: "monitoring", p: 1, a: ["logging", "observability", "uptime", "data validation", "great expectations", "unit test*"]}
+      - {t: "arcgis", p: 2, a: ["arcgis enterprise", "arcgis online", "arcgis server", "esri", "geoevent", "arcgis velocity", "utility network"]}
+
+  photogrammetry_uav:
+    table_label: "UAV & Photogrammetry"
+    label: "UAV Mapping & Photogrammetry"
+    weight: 30
+    target_points: 24
+    sow: "Plan and fly UAV missions and process imagery into orthomosaics, surface models and 3D products"
+    description: "UAS operations (flight planning, safety, regulations), photogrammetric processing (SfM), ground control and accuracy, and deliverables."
+    terms:
+      - {t: "uav", p: 3, a: ["uas", "drone*", "unmanned aerial", "unmanned aircraft", "suas", "quadcopter", "multirotor", "fixed-wing", "vtol", "dji", "matrice", "ebee", "wingtra", "part 107", "remote pilot"]}
+      - {t: "photogrammetr*", p: 3, a: ["structure from motion", "sfm", "aerial triangulation", "aerotriangulation", "bundle adjustment", "stereo*", "imagery processing"]}
+      - {t: "pix4d", p: 3, a: ["pix4dmapper", "pix4dmatic", "agisoft", "metashape", "photoscan", "dronedeploy", "opendronemap", "webodm", "contextcapture", "realitycapture", "reality capture", "correlator3d", "inpho"]}
+      - {t: "orthomosaic", p: 3, a: ["ortho*", "orthophoto*", "digital surface model*", "dsm", "dtm", "dem", "point cloud*", "3d model*", "textured mesh", "contour*", "volumetric*", "stockpile*"]}
+      - {t: "ground control", p: 3, a: ["gcp*", "checkpoint*", "rtk", "ppk", "gnss", "photo control", "survey control", "accuracy assessment", "rmse", "control points"]}
+      - {t: "flight planning", p: 2, a: ["mission planning", "flight mission*", "flight plan*", "flight operation*", "preflight", "pre-flight", "airspace", "laanc", "waiver*", "flight log*", "visual line of sight", "vlos", "bvlos", "faa"]}
+      - {t: "multispectral", p: 2, a: ["thermal", "micasense", "sentera", "hyperspectral", "ndvi", "plant health", "crop scouting", "precision agriculture", "lidar payload", "zenmuse"]}
+      - {t: "post-processing", p: 1, a: ["batch process*", "qa/qc", "quality control", "client deliverable*", "deliverable*", "as-built", "progress monitoring", "site monitoring", "infrastructure inspection", "inspection*"]}
+      - {t: "arcgis", p: 1, a: ["qgis", "global mapper", "autocad", "civil 3d", "microstation", "drone2map", "site scan"]}
+
+  lidar_3d:
+    table_label: "LiDAR, Point Clouds & 3D"
+    label: "LiDAR, Point Clouds & 3D Modeling"
+    weight: 25
+    target_points: 24
+    sow: "Acquire, process, classify and model lidar point clouds and 3D data"
+    description: "Airborne, terrestrial and mobile lidar processing; point-cloud classification; DEM/DSM products; 3D models, digital twins and accuracy control."
+    terms:
+      - {t: "lidar", p: 4, a: ["laser scanning", "laser scanner", "terrestrial laser scanning", "mobile lidar", "airborne lidar", "uav lidar", "bathymetric lidar", "topobathymetric", "riegl", "velodyne", "ouster"]}
+      - {t: "point cloud*", p: 3, a: ["las", "laz", "e57", "pointcloud", "cloud-to-cloud", "registration"]}
+      - {t: "terrascan", p: 3, a: ["lp360", "pdal", "lastools", "cloudcompare", "cloud compare", "global mapper", "recap", "cyclone", "polyworks", "terrasolid", "terramatch", "lidar360", "arcgis 3d"]}
+      - {t: "ground classification", p: 2, a: ["point classification", "bare earth", "bare-earth", "noise filter*", "building extraction", "vegetation classification", "powerline", "power line"]}
+      - {t: "dem", p: 2, a: ["dtm", "dsm", "chm", "canopy height", "elevation model*", "terrain model*", "contour*", "tin", "hillshade", "slope analysis"]}
+      - {t: "3d model*", p: 3, a: ["3d modeling", "3d modelling", "3d city", "digital twin*", "bim", "building information model*", "revit", "scan-to-bim", "mesh", "cesium", "3d tiles", "gltf", "unreal", "sketchup", "blender", "cityengine", "3d visuali*", "3d gis", "scene layer*"]}
+      - {t: "volumetric*", p: 2, a: ["volume calculation*", "cut and fill", "stockpile*", "deformation monitoring", "as-built", "clash detection", "asset inventory", "corridor mapping", "vegetation management"]}
+      - {t: "accuracy", p: 2, a: ["qa/qc", "quality control", "calibration", "boresight", "strip adjustment", "usgs lidar base specification", "quality level", "asprs", "accuracy standard*", "rmse", "vertical accuracy"]}
+      - {t: "python", p: 1, a: ["laspy", "open3d", "numpy", "scripting", "automat*", "c++", "matlab"]}
+
+  surveying_geodesy:
+    table_label: "Surveying, GNSS & Geodesy"
+    label: "Surveying, GNSS & Geodesy"
+    weight: 30
+    target_points: 26
+    sow: "Perform and process field surveys with GNSS and total stations; manage control, datums and boundaries"
+    description: "Land/topographic/boundary survey, GNSS (RTK/PPK), total stations, geodesy and datums, adjustment, CAD and licensure."
+    terms:
+      - {t: "surveying", p: 3, a: ["land survey*", "topographic survey*", "boundary survey*", "cadastral", "geomatics", "survey crew", "survey party", "construction survey*", "as-built survey*", "alta", "route survey", "hydrographic survey*"]}
+      - {t: "gnss", p: 3, a: ["gps", "rtk", "ppk", "cors", "ntrip", "static gps", "gnss receiver*", "trimble", "leica", "topcon", "sokkia", "emlid", "base and rover"]}
+      - {t: "total station", p: 2, a: ["robotic total station", "theodolite", "leveling", "field notes", "field book", "data collector", "trimble access", "carlson", "survce"]}
+      - {t: "geodesy", p: 3, a: ["datum*", "nad83", "wgs84", "navd88", "itrf", "epsg", "state plane", "utm", "coordinate system*", "geoid", "ellipsoid*", "coordinate transformation*", "ngs", "opus", "geodetic"]}
+      - {t: "control network", p: 2, a: ["survey control", "horizontal control", "vertical control", "control point*", "least squares", "network adjustment", "traverse", "benchmark*", "monument*"]}
+      - {t: "autocad", p: 3, a: ["civil 3d", "civil3d", "microstation", "bentley", "trimble business center", "starnet", "terramodel", "geopak", "inroads", "microsurvey"]}
+      - {t: "legal description*", p: 2, a: ["boundary", "easement*", "right-of-way", "right of way", "plat*", "deed*", "parcel*", "property line*", "title search", "subdivision", "boundary resolution"]}
+      - {t: "professional land surveyor", p: 3, a: ["licensed surveyor", "licensed land surveyor", "land surveyor in training", "surveyor in training", "registered land surveyor", "psm", "lsit"]}
+      - {t: "construction staking", p: 2, a: ["staking", "stakeout", "machine control", "grade control", "earthwork", "site layout", "utility locat*", "subsurface utility", "as-built*"]}
+      - {t: "photogrammetry", p: 1, a: ["uav", "drone*", "lidar", "laser scanning", "mobile mapping", "bathymetr*"]}
+
+  cartography_design:
+    table_label: "Cartography & Map Design"
+    label: "Cartography & Map Design"
+    weight: 35
+    target_points: 22
+    sow: "Design and produce print and digital maps and geographic visualizations for defined audiences"
+    description: "Map design principles (symbology, typography, color, labeling), production workflows, design software, basemaps and data visualization."
+    terms:
+      - {t: "cartograph*", p: 4, a: ["map design", "map production", "map layout*", "map composition", "thematic map*", "atlas", "map series", "map product*", "print map*", "print-ready", "publication-quality", "publication quality", "cartographic design"]}
+      - {t: "symbology", p: 3, a: ["symbolog*", "color palette*", "color scheme*", "color theory", "typography", "typeface*", "labeling", "labelling", "maplex", "annotation", "visual hierarchy", "legend*", "cartographic generalization", "hillshade", "relief shading", "elevation tints"]}
+      - {t: "adobe illustrator", p: 3, a: ["illustrator", "indesign", "photoshop", "inkscape", "affinity", "figma", "mapublisher", "graphic design", "adobe creative"]}
+      - {t: "basemap", p: 2, a: ["base map*", "vector tile*", "tile style*", "mapbox studio", "maputnik", "carto", "maplibre", "mbtiles", "tileset*", "map style*"]}
+      - {t: "story map*", p: 2, a: ["storymap*", "narrative map*", "infographic*", "interactive map*", "web map*", "scrollytelling", "dashboard*", "data visuali*", "tableau", "power bi", "d3", "flourish", "kepler.gl", "deck.gl"]}
+      - {t: "topographic map*", p: 2, a: ["usgs quad*", "nautical chart*", "aeronautical chart*", "navigation chart*", "trail map*", "wayfinding", "cadastral map*", "reference map*", "shaded relief", "relief map*"]}
+      - {t: "arcgis pro", p: 2, a: ["arcmap", "qgis", "arcgis", "global mapper", "mapinfo", "layout view", "print composer", "data driven pages", "map book*"]}
+      - {t: "data visualization", p: 2, a: ["visuali*", "infographics", "visual communication", "user experience", "colorblind*", "accessible map*"]}
+      - {t: "map projection*", p: 2, a: ["coordinate system*", "datum", "cartographic standards", "fgdc", "style guide*", "quality assurance", "proofing", "proofread*"]}
+      - {t: "published", p: 1, a: ["publication*", "journal", "report*", "brochure*", "poster*", "exhibit*", "outreach", "award*", "nacis", "cartography society"]}
+
+  spatial_analysis_modeling:
+    table_label: "Spatial Analysis & Modeling"
+    label: "Spatial Analysis & Modeling"
+    weight: 30
+    target_points: 26
+    sow: "Apply spatial analysis, statistics and models to answer location-based questions and support decisions"
+    description: "Suitability and network analysis, geostatistics, terrain and raster analysis, spatial modeling and scenario analysis, delivered as decision support."
+    terms:
+      - {t: "spatial analys*", p: 3, a: ["geospatial analys*", "gis analys*", "spatial modeling", "spatial modelling", "spatial statistic*", "spatial query", "spatial join*", "overlay", "buffer*", "proximity analysis", "geoprocessing"]}
+      - {t: "suitability", p: 3, a: ["site selection", "siting", "multi-criteria", "multicriteria", "mcda", "weighted overlay", "least-cost", "cost surface*", "corridor analysis", "habitat model*", "risk model*", "vulnerab*", "hazard model*"]}
+      - {t: "network analys*", p: 3, a: ["routing", "route optimi*", "service area*", "drive time*", "isochrone*", "accessibility", "catchment*", "location-allocation", "vehicle routing", "closest facility", "transit analys*", "origin-destination", "last mile"]}
+      - {t: "hot spot analysis", p: 2, a: ["hotspot*", "cluster analysis", "clustering", "moran", "getis", "kernel density", "density surface*", "spatial autocorrelation", "point pattern", "nearest neighbor"]}
+      - {t: "geostatistic*", p: 3, a: ["kriging", "interpolat*", "idw", "spatial regression", "gwr", "geographically weighted", "regression analysis", "statistical analysis", "statistics", "spss", "stata", "hypothesis test*"]}
+      - {t: "terrain analysis", p: 2, a: ["viewshed*", "slope", "aspect", "watershed delineation", "flow accumulation", "flow direction", "drainage", "dem analysis", "3d analyst", "line of sight", "visibility analysis"]}
+      - {t: "raster analysis", p: 2, a: ["raster algebra", "map algebra", "raster calculator", "zonal statistic*", "reclassif*", "focal statistic*", "spatial analyst", "raster processing"]}
+      - {t: "python", p: 2, a: ["arcpy", "geopandas", "pysal", "rasterio", "modelbuilder", "model builder", "automat*", "scripting", "postgis", "jupyter"]}
+      - {t: "spatial model*", p: 3, a: ["predictive model*", "simulation*", "agent-based", "cellular automata", "land use change model*", "scenario*", "forecast*", "machine learning", "random forest", "maxent", "species distribution", "flood model*", "diffusion model*", "epidemiolog*"]}
+      - {t: "demographic*", p: 2, a: ["census", "american community survey", "population", "socioeconomic", "equity analysis", "environmental justice", "ejscreen", "market analysis", "trade area*", "site analysis", "business analyst"]}
+      - {t: "decision support", p: 1, a: ["decision-support", "insights", "kpi*", "reporting", "stakeholder*", "presentation*", "translat* results"]}
+
+  # ======================================================================================
+  # Application domains (where the geospatial work is applied)
+  # ======================================================================================
+
+  domain_environmental:
+    table_label: "Environmental & Natural Resources"
+    label: "Environmental & Natural Resources Domain"
+    weight: 15
+    target_points: 20
+    sow: "Geospatial work for environmental, conservation and natural-resource programs, including regulatory settings"
+    description: "Experience in environmental science, conservation, natural-resource management, permitting/NEPA and federal or state agency programs."
+    terms:
+      - {t: "environmental", p: 3, a: ["ecolog*", "natural resource*", "conservation", "habitat*", "biodiversity", "wildlife", "protected area*", "wetland*", "sustainab*", "climate", "carbon", "land management"]}
+      - {t: "nepa", p: 3, a: ["environmental impact", "environmental assessment*", "eis", "section 106", "section 7", "section 404", "permitting", "mitigation", "regulatory compliance", "biological assessment*", "biological opinion*", "cumulative impact*", "impact assessment", "endangered species act", "clean water act"]}
+      - {t: "federal agenc*", p: 3, a: ["usgs", "usfws", "fish and wildlife service", "noaa", "nmfs", "epa", "blm", "bureau of land management", "forest service", "usfs", "national park*", "usace", "army corps", "usda", "nrcs", "state agency", "department of natural resources", "fish and game"]}
+      - {t: "species distribution", p: 2, a: ["telemetry", "tracking data", "wildlife survey*", "habitat suitability", "occurrence data", "gbif", "ebird", "inaturalist", "home range", "migration", "population survey*", "protected species", "endangered species"]}
+      - {t: "restoration", p: 2, a: ["reclamation", "remediation", "brownfield*", "contamina*", "superfund", "invasive species", "wildfire", "fire management", "fuels", "prescribed burn*", "burn severity", "forest inventory"]}
+      - {t: "field data collection", p: 2, a: ["survey123", "field maps", "fieldmaps", "collector", "avenza", "epicollect", "kobo", "odk", "gps", "gnss", "mobile data collection", "field survey*", "ground truth*", "sampling"]}
+      - {t: "marine", p: 1, a: ["ocean*", "coastal", "estuar*", "fisheries", "bathymetr*", "offshore", "tidal", "sea level", "reef*"]}
+      - {t: "technical report*", p: 2, a: ["scientific report*", "white paper*", "peer-reviewed", "publication*", "grant*", "proposal*", "management plan*", "environmental report*", "conservation plan*"]}
+
+  domain_urban_planning:
+    table_label: "Urban Planning & Transportation"
+    label: "Urban Planning, Local Government & Transportation Domain"
+    weight: 20
+    target_points: 20
+    sow: "Geospatial support for planning, local-government GIS and transportation agencies"
+    description: "Land-use and transportation planning, parcels and addressing, census/demographics, public-works asset management, open data and public engagement."
+    terms:
+      - {t: "urban planning", p: 3, a: ["city planning", "regional planning", "land use planning", "comprehensive plan*", "zoning", "land use", "planning department", "community development", "smart growth", "smart cit*", "urban design", "housing", "redevelopment"]}
+      - {t: "transportation", p: 3, a: ["transit", "gtfs", "traffic*", "roadway*", "highway*", "road network*", "street network*", "pavement", "bike*", "pedestrian*", "mobility", "freight", "mpo", "crash data", "safety analysis", "travel demand"]}
+      - {t: "parcel*", p: 2, a: ["assessor", "cadastr*", "tax parcel*", "address point*", "addressing", "e911", "ng911", "psap", "street centerline*", "county gis", "municipal gis", "city gis", "local government"]}
+      - {t: "census", p: 2, a: ["american community survey", "demographic*", "population", "socioeconomic", "equity", "environmental justice", "ejscreen", "title vi", "justice40", "tiger"]}
+      - {t: "public works", p: 2, a: ["asset management", "infrastructure", "stormwater", "capital improvement*", "work order*", "cityworks", "maximo", "311", "permitting", "accela", "energov", "code enforcement"]}
+      - {t: "public engagement", p: 2, a: ["community engagement", "public meeting*", "open house*", "hearing*", "outreach", "city council", "commission*", "elected officials", "policy", "ordinance*"]}
+      - {t: "open data", p: 2, a: ["open data portal*", "data portal*", "arcgis hub", "dashboard*", "transparency", "story map*", "public-facing", "web map*", "web app*"]}
+
+  domain_utilities_infrastructure:
+    table_label: "Utilities & Infrastructure"
+    label: "Utilities, Telecom & Infrastructure Domain"
+    weight: 25
+    target_points: 20
+    sow: "Geospatial data and systems for utility, pipeline, telecom and infrastructure networks"
+    description: "Utility network data models and tracing, asset management, right-of-way, field mobility, CAD/GIS integration and data migration."
+    terms:
+      - {t: "utilities", p: 3, a: ["utility", "electric*", "power distribution", "transmission", "substation*", "gas distribution", "pipeline*", "water distribution", "wastewater", "sewer*", "telecommunications", "telecom", "fiber", "broadband", "outage*", "scada", "smart meter*"]}
+      - {t: "utility network", p: 3, a: ["esri utility network", "geometric network*", "arcfm", "smallworld", "network management", "trace*", "tracing", "connectivity", "network model*", "asset model*", "electric network", "gas network", "water network"]}
+      - {t: "asset management", p: 3, a: ["asset inventory", "asset data", "inspection*", "maintenance", "work order*", "cityworks", "maximo", "cmms", "capital plan*", "condition assessment", "lifecycle", "integrity management", "pipeline integrity", "phmsa"]}
+      - {t: "right-of-way", p: 2, a: ["right of way", "easement*", "land rights", "siting", "corridor*", "route selection", "route alternatives", "permitting", "environmental review", "interconnection"]}
+      - {t: "mobile gis", p: 2, a: ["field maps", "fieldmaps", "workforce", "quickcapture", "survey123", "field data", "field crew*", "redlin*", "red-line", "as-built*", "construction*", "field verification", "data collection"]}
+      - {t: "autocad", p: 2, a: ["microstation", "civil 3d", "bentley", "openroads", "engineering drawing*", "design drawing*", "cad to gis", "cad-to-gis", "bim", "revit", "engineering"]}
+      - {t: "data migration", p: 2, a: ["data conversion", "data model*", "schema", "enterprise geodatabase", "geodatabase", "versioning", "replication", "interface*", "fme", "etl", "conflation", "data quality", "qa/qc", "cleanup"]}
+
+  domain_agriculture_forestry:
+    table_label: "Agriculture & Forestry"
+    label: "Agriculture, Forestry & Land Management Domain"
+    weight: 20
+    target_points: 18
+    sow: "Geospatial applications in agriculture, forestry, rangeland and land management"
+    description: "Precision agriculture, crop and yield analysis, forest inventory and monitoring, vegetation indices and field data collection."
+    terms:
+      - {t: "precision agriculture", p: 3, a: ["precision ag", "crop*", "yield*", "farm*", "agronom*", "irrigation", "soil*", "field boundar*", "variable rate", "prescription map*", "agtech", "agriculture", "agricultural"]}
+      - {t: "forestry", p: 3, a: ["forest*", "timber", "silvicult*", "stand*", "canopy", "tree*", "biomass", "carbon stock*", "forest inventory", "harvest*", "reforestation", "afforestation", "deforestation", "redd"]}
+      - {t: "ndvi", p: 2, a: ["vegetation index", "vegetation indices", "evi", "savi", "remote sensing", "satellite imagery", "drone imagery", "uav", "multispectral", "plant health", "phenology"]}
+      - {t: "land management", p: 2, a: ["rangeland*", "grazing", "pasture", "conservation easement*", "nrcs", "usda", "farm service agency", "land cover", "land use", "cropland data layer", "ssurgo", "wildfire", "fuel*"]}
+      - {t: "field data", p: 2, a: ["field survey*", "sampling", "ground truth*", "inventory plots", "gps", "mobile data collection", "survey123", "field maps", "collector", "scouting"]}
+      - {t: "spatial analysis", p: 2, a: ["gis analysis", "geospatial analysis", "geostatistic*", "zonal statistic*", "interpolation", "suitability", "decision support", "yield model*", "growth model*"]}
+      - {t: "food security", p: 1, a: ["drought", "water use", "supply chain", "agribusiness", "commodity", "extension", "smallholder*", "fao", "usaid", "cgiar"]}
+
+  domain_water_hydrology:
+    table_label: "Water, Hydrology & Flood Risk"
+    label: "Water Resources, Hydrology & Flood Risk Domain"
+    weight: 20
+    target_points: 20
+    sow: "Geospatial analysis for hydrology, floodplain management and water-resource programs"
+    description: "Watershed and flood analysis, hydrologic/hydraulic modeling tools, water resources, gauge/sensor data and regulatory studies."
+    terms:
+      - {t: "hydrolog*", p: 3, a: ["watershed*", "basin*", "catchment*", "stream*", "river*", "runoff", "precipitation", "streamflow", "discharge", "drainage", "flow accumulation", "stormwater", "nhdplus", "huc"]}
+      - {t: "flood*", p: 3, a: ["floodplain*", "flood risk", "flood hazard", "flood mapping", "flood model*", "inundation", "fema", "nfip", "dfirm", "base flood elevation", "levee*", "dam break", "storm surge", "riverine"]}
+      - {t: "hec-ras", p: 3, a: ["hec ras", "hec-hms", "hec hms", "hec-georas", "swmm", "modflow", "mike 21", "tuflow", "infoworks", "icpr", "swat", "wrf-hydro", "hydraulic model*", "hydrologic model*", "hydrodynamic"]}
+      - {t: "water resources", p: 2, a: ["water quality", "groundwater", "aquifer*", "water supply", "water rights", "wetland*", "irrigation", "drought", "snowpack", "reservoir*", "drinking water", "water utility"]}
+      - {t: "terrain analysis", p: 2, a: ["lidar", "elevation", "contour*", "dtm", "dsm", "depression*", "fill sinks", "arc hydro", "taudem", "whitebox"]}
+      - {t: "stream gage*", p: 2, a: ["usgs gage*", "stage", "sensor*", "monitoring station*", "telemetry", "real-time", "iot", "noaa nws", "weather data", "radar rainfall", "mrms", "nexrad"]}
+      - {t: "climate change", p: 2, a: ["sea level rise", "extreme event*", "resilience", "adaptation", "hazard mitigation", "risk assessment", "vulnerability", "exposure", "scenario*", "downscal*", "cmip"]}
+      - {t: "floodplain management", p: 1, a: ["tmdl", "npdes", "ms4", "certified floodplain manager", "professional engineer", "engineering study", "permit*", "section 404"]}
+
+  domain_emergency_humanitarian_health:
+    table_label: "Emergency, Humanitarian & Health"
+    label: "Emergency Management, Humanitarian & Public Health Domain"
+    weight: 20
+    target_points: 20
+    sow: "Geospatial support for emergency management, humanitarian response and public health"
+    description: "Disaster and emergency operations, humanitarian mapping, public-health surveillance, risk and damage assessment, crowdsourced mapping and field data."
+    terms:
+      - {t: "emergency management", p: 3, a: ["disaster*", "crisis", "emergency response", "emergency operations", "incident command", "nims", "fema", "homeland security", "preparedness", "public safety", "first responder*", "wildfire response"]}
+      - {t: "humanitarian", p: 3, a: ["ngo", "un agencies", "unocha", "undp", "unicef", "wfp", "red cross", "msf", "usaid", "crisis mapping", "displacement", "refugee*", "international development", "ocha", "reliefweb"]}
+      - {t: "public health", p: 3, a: ["epidemiolog*", "surveillance", "disease*", "outbreak*", "covid", "malaria", "cdc", "health department", "vector-borne", "health equity", "healthcare access", "hospital*", "immunization", "vaccination"]}
+      - {t: "openstreetmap", p: 3, a: ["osm", "humanitarian openstreetmap", "mapathon*", "missing maps", "josm", "ohsome", "overpass", "crowdsourc*", "volunteered geographic", "community mapping", "participatory mapping"]}
+      - {t: "risk assessment", p: 3, a: ["vulnerab*", "hazard*", "exposure", "risk model*", "loss estimation", "hazus", "damage assessment*", "rapid assessment*", "situational awareness", "common operating picture", "early warning", "impact analysis"]}
+      - {t: "field data collection", p: 2, a: ["kobotoolbox", "kobo", "odk", "survey123", "field maps", "mobile data collection", "epicollect", "offline", "enumerator*", "household survey*", "baseline survey*"]}
+      - {t: "remote sensing", p: 2, a: ["satellite imagery", "imagery analysis", "damage detection", "change detection", "flood mapping", "uav", "drone*", "earth observation", "copernicus", "sentinel", "maxar", "unosat"]}
+      - {t: "capacity building", p: 2, a: ["training*", "workshops", "local partners", "in-country", "deployed", "deployment*", "surge", "remote support", "coordination"]}
+
+  domain_defense_intel:
+    table_label: "Defense & Geospatial Intelligence"
+    label: "Defense & Geospatial Intelligence (GEOINT) Domain"
+    weight: 20
+    target_points: 18
+    sow: "Geospatial intelligence, imagery analysis and mission support for defense and intelligence customers"
+    description: "GEOINT and imagery exploitation, military geography/terrain analysis, mission planning support and defense-community tools and standards."
+    terms:
+      - {t: "geoint", p: 3, a: ["geospatial intelligence", "imagery intelligence", "imint", "intelligence analysis", "intelligence community", "all-source", "targeting", "nga", "national geospatial-intelligence agency", "dia", "nro", "osint", "masint"]}
+      - {t: "imagery analys*", p: 3, a: ["imagery exploitation", "image exploitation", "full motion video", "fmv", "eo/ir", "electro-optical", "commercial imagery", "maxar", "battle damage", "change detection", "pattern of life", "activity-based", "order of battle"]}
+      - {t: "military", p: 3, a: ["dod", "department of defense", "army", "navy", "air force", "marine corps", "usmc", "space force", "coast guard", "national guard", "combatant command", "mission planning", "tactical", "c4isr"]}
+      - {t: "terrain analysis", p: 2, a: ["mobility corridors", "line of sight", "viewshed*", "cross-country mobility", "avenues of approach", "military geography", "mgrs", "nitf", "dted", "vmap"]}
+      - {t: "operational planning", p: 2, a: ["planning support", "staff support", "briefings", "common operating picture", "situational awareness", "decision support", "fusion", "all-domain"]}
+      - {t: "arcgis", p: 2, a: ["esri", "arcgis pro", "arcgis enterprise", "falconview", "atak", "wintak", "socet gxp", "socet", "palantir", "foundry"]}
+      - {t: "python", p: 2, a: ["sql", "automat*", "scripting", "arcpy", "data analysis", "analytics", "machine learning", "computer vision", "object detection"]}
+
+  domain_marine_ocean:
+    table_label: "Marine, Ocean & Hydrography"
+    label: "Marine, Ocean & Hydrographic Domain"
+    weight: 20
+    target_points: 20
+    sow: "Geospatial work for hydrographic survey, ocean science, marine spatial planning and maritime operations"
+    description: "Hydrographic and bathymetric survey, ocean data, marine spatial planning, marine species and vessel-traffic analysis."
+    terms:
+      - {t: "hydrograph*", p: 3, a: ["bathymetr*", "multibeam", "sonar", "side-scan", "single-beam", "echosounder*", "depth survey*", "nautical chart*", "s-57", "s-101", "s-100", "caris", "qimera", "hypack", "ocean mapping", "seafloor", "seabed"]}
+      - {t: "marine", p: 3, a: ["ocean*", "coastal", "estuar*", "offshore", "nearshore", "shoreline*", "tidal", "tide*", "wave*", "sea level", "reef*", "marine protected area*", "fisheries", "maritime"]}
+      - {t: "marine spatial planning", p: 3, a: ["ocean planning", "coastal zone management", "offshore wind", "wind energy area*", "boem", "ocean energy", "cumulative impact*", "conservation planning", "marxan", "zonation", "use conflict*"]}
+      - {t: "oceanograph*", p: 2, a: ["sea surface temperature", "chlorophyll", "ocean color", "altimetry", "currents", "adcp", "ctd", "buoy*", "argo", "copernicus marine", "erddap", "thredds", "netcdf", "hycom", "roms", "ocean model*"]}
+      - {t: "marine mammal*", p: 2, a: ["whale*", "sea turtle*", "seabird*", "tagging", "telemetry", "passive acoustic*", "protected species", "endangered species", "mmpa", "noaa", "nmfs"]}
+      - {t: "ais", p: 2, a: ["vessel traffic", "vessel tracking", "ship strike*", "vms", "satellite ais", "global fishing watch", "maritime domain awareness", "port*"]}
+      - {t: "python", p: 1, a: ["xarray", "gdal", "arcpy", "matlab", "r programming", "sql", "postgis", "automat*"]}
+
+  domain_geology_energy:
+    table_label: "Geology, Mining & Energy"
+    label: "Geology, Mining & Energy Domain"
+    weight: 20
+    target_points: 18
+    sow: "Geospatial work in geoscience, mineral exploration, oil and gas and renewable-energy siting"
+    description: "Geological mapping and geophysical data, exploration and mining systems, oil and gas GIS and renewable-energy resource assessment and siting."
+    terms:
+      - {t: "geolog*", p: 3, a: ["geoscience*", "geochemi*", "mineral exploration", "mining", "mine planning", "ore", "drilling", "borehole*", "well log*", "stratigraphy", "structural geology", "bedrock", "soil survey", "geotechnical", "hydrogeolog*"]}
+      - {t: "oil and gas", p: 3, a: ["petroleum", "upstream", "midstream", "seismic", "3d seismic", "reservoir", "well pad*", "pipeline*", "lease*", "landman", "petrel", "kingdom", "enverus"]}
+      - {t: "renewable energy", p: 3, a: ["solar", "wind farm*", "solar farm*", "wind energy", "hydropower", "geothermal", "transmission line*", "interconnection", "siting", "site selection", "resource assessment", "capacity factor", "nrel", "irradiance", "offshore wind"]}
+      - {t: "geophysic*", p: 2, a: ["magnetic*", "gravity", "electromagnetic", "resistivity", "gpr", "ground penetrating radar", "airborne geophysics", "aeromagnetic", "induced polarization"]}
+      - {t: "arcgis", p: 2, a: ["qgis", "leapfrog", "surpac", "micromine", "datamine", "vulcan", "geosoft", "oasis montaj", "global mapper", "esri", "mapinfo"]}
+      - {t: "geodatabase", p: 2, a: ["spatial database*", "postgis", "data management", "data model*", "ppdm", "data integration", "data quality", "qa/qc", "metadata", "sql"]}
+      - {t: "permitting", p: 1, a: ["nepa", "remediation", "reclamation", "environmental impact", "regulatory", "compliance", "hse"]}
+
+  # ======================================================================================
+  # Leadership / management and research
+  # ======================================================================================
+
+  project_leadership:
+    table_label: "Project Management & Leadership"
+    label: "Project Management & Team Leadership"
+    weight: 20
+    target_points: 20
+    sow: "Lead teams and manage geospatial projects, budgets, vendors and stakeholders"
+    description: "Leading and mentoring staff, managing scope, schedule and budget, proposals and contracts, governance and strategy."
+    terms:
+      - {t: "project manag*", p: 3, a: ["program manag*", "project lead*", "technical lead*", "delivery manag*", "pmp", "project management professional", "prince2", "scrum master", "product owner", "product manag*", "milestone*", "deliverable*"]}
+      - {t: "team lead*", p: 3, a: ["supervis*", "mentor*", "managed a team", "manag* a team", "led a team", "lead* a team", "team of", "direct reports", "oversaw", "hiring", "recruit*", "onboarding", "coaching", "performance review*", "capacity building"]}
+      - {t: "budget", p: 3, a: ["cost estimat*", "proposal*", "bid*", "rfp", "statement of work", "scope of work", "scoping", "contract*", "subcontract*", "vendor*", "procurement", "invoic*", "resource planning", "staffing plan*", "funding", "grant*"]}
+      - {t: "stakeholder*", p: 2, a: ["client*", "customer*", "executive*", "leadership team", "steering committee", "sponsor*", "decision makers", "senior management", "partners", "interagency"]}
+      - {t: "strategy", p: 2, a: ["strategic plan*", "gis strategy", "vision", "roadmap", "governance", "policy", "standards", "best practice*", "process improvement", "change management", "modernization", "enterprise architecture", "business case"]}
+      - {t: "risk management", p: 2, a: ["risk register", "quality assurance", "schedule", "timeline*", "deadline*", "on time", "on budget", "delivery", "escalat*", "issue resolution", "compliance"]}
+      - {t: "communicat*", p: 1, a: ["present*", "briefing*", "status report*", "executive summary", "written communication", "public speaking", "workshops", "facilitat*", "negotiat*"]}
+
+  research_academic:
+    table_label: "Research & Scholarship"
+    label: "Research, Scholarship & Teaching"
+    weight: 20
+    target_points: 18
+    sow: "Conduct and publish geospatial research; teach and mentor"
+    description: "Peer-reviewed publications, research projects and funding, teaching, conferences and reproducible methods."
+    terms:
+      - {t: "peer-reviewed", p: 3, a: ["peer reviewed", "publication*", "published", "journal*", "manuscript*", "first author", "co-author*", "citations", "orcid", "google scholar", "researchgate"]}
+      - {t: "research project*", p: 2, a: ["research assistant", "postdoc*", "post-doctoral", "ph.d", "phd", "doctoral", "dissertation", "thesis", "laboratory", "principal investigator", "grant*", "nsf", "nasa", "nih", "fellowship*"]}
+      - {t: "teaching", p: 2, a: ["instructor", "lecturer", "adjunct", "professor", "teaching assistant", "course*", "curriculum", "syllabus", "workshop*", "tutorial*", "mentor*", "undergraduate*", "graduate students"]}
+      - {t: "conference", p: 2, a: ["presented at", "poster*", "agu", "aag", "igarss", "foss4g", "esri user conference", "nacis", "asprs", "isprs", "scipy", "keynote", "invited talk*"]}
+      - {t: "reproducib*", p: 2, a: ["methodology", "statistical analysis", "experimental design", "open science", "open data", "github", "jupyter", "r markdown", "quarto", "latex", "literature review"]}
+      - {t: "python", p: 2, a: ["r programming", "matlab", "sql", "gis", "remote sensing", "spatial analysis", "geostatistic*"]}
+
+# ---------------------------------------------------------------------------
+# Interview-question bank. {terms} is replaced with the candidate's top matched terms.
+# `verify` is used when the candidate looks strong in the area, `gap` when weak.
+questions:
+  enterprise_gis:
+    verify:
+      - "You list {terms}. Walk us through the largest geodatabase or enterprise GIS you designed or administered: schema decisions, versioning/replication approach, and how you protected integrity and handled archival."
+    gap:
+      - "The SOW calls for enterprise geodatabase design and archival. Describe the most complex geodatabase you have built or maintained, and how you would design one for multi-source environmental data."
+  spatial_coding:
+    verify:
+      - "You mention {terms}. Describe an automated geospatial pipeline you built end to end: inputs, the code structure, how you tested it, and what broke in production."
+    gap:
+      - "How have you used Python, R or SQL to automate spatial processing? Give a concrete script or tool you wrote and what it replaced."
+  data_integration:
+    verify:
+      - "You mention {terms}. Describe a time you reconciled conflicting multi-source data (e.g. shapefiles, GPS tracks and field notes). What QA/QC checks did you define and what errors did they catch?"
+    gap:
+      - "How would you design QA/QC guidelines for data arriving from several contractors in different formats and coordinate systems?"
+  environmental_carto:
+    verify:
+      - "You mention {terms}. Describe a cumulative-impact or protected-species analysis you produced: data sources, method, and how the maps were used in a technical report."
+    gap:
+      - "How would you approach a cumulative impact analysis for threatened and endangered species using spatial and 3D data? Which tools and data would you use?"
+  stakeholder:
+    verify:
+      - "Describe a time you translated vague requirements from non-technical stakeholders or a federal agency into a GIS workflow. How did you change a process as a result?"
+    gap:
+      - "How would you establish working relationships with agency stakeholders and recommend procedural changes to an existing GIS workflow?"
+  leadership:
+    verify:
+      - "This is a team-lead role. How have you mentored or led other GIS staff, and how do you decide what to automate versus delegate?"
+
+  remote_sensing:
+    verify:
+      - "You mention {terms}. Walk us through an end-to-end imagery workflow you owned: sensor choice, pre-processing/corrections, classification or change-detection method, and how you quantified accuracy."
+    gap:
+      - "How would you map land-cover change over ten years using multi-sensor imagery? Describe data selection, corrections, method and accuracy assessment."
+  geoai_ml:
+    verify:
+      - "You mention {terms}. Describe a spatial model you took from data to deployment: feature engineering, how you handled spatial autocorrelation in validation, and how performance was monitored."
+    gap:
+      - "How would you build and validate a machine-learning model on spatial data without leaking information across space or time?"
+  web_gis_development:
+    verify:
+      - "You mention {terms}. Describe a web mapping application you built end to end: architecture, data services and tiling, performance at scale, testing and deployment."
+    gap:
+      - "How would you design a web map that serves millions of features to many users? Cover data storage, services/tiles, front-end rendering and caching."
+  data_engineering_cloud:
+    verify:
+      - "You mention {terms}. Describe a geospatial pipeline you ran in production: orchestration, formats, scaling, failure handling and cost control."
+    gap:
+      - "How would you design a cloud pipeline that ingests, validates and publishes large raster and vector datasets daily?"
+  photogrammetry_uav:
+    verify:
+      - "You mention {terms}. Describe a UAV mapping project from flight plan to deliverable: ground control, processing settings, accuracy checks and safety/regulatory considerations."
+    gap:
+      - "How would you plan and process a UAV survey that must meet a stated horizontal and vertical accuracy? Describe control, overlap, processing and validation."
+  lidar_3d:
+    verify:
+      - "You mention {terms}. Walk us through how you processed and quality-checked a lidar dataset: calibration, classification, product generation and accuracy reporting."
+    gap:
+      - "How would you create a bare-earth DEM and canopy-height model from raw airborne lidar and verify it meets a quality level?"
+  surveying_geodesy:
+    verify:
+      - "You mention {terms}. Describe a survey where datum or coordinate-system issues caused problems and how you resolved them, including control and adjustment."
+    gap:
+      - "How do you establish control with GNSS and verify results, and how do you handle transformations between datums and vertical references?"
+  cartography_design:
+    verify:
+      - "You mention {terms}. Walk us through designing a map for a specific audience: design decisions on symbology, hierarchy, labeling and color, and how you tested it."
+    gap:
+      - "Describe how you would design a map series for a technical report and a public audience from the same data. What changes, and why?"
+  spatial_analysis_modeling:
+    verify:
+      - "You mention {terms}. Describe an analysis you designed that changed a decision: question, method, data limitations, validation and how results were communicated."
+    gap:
+      - "How would you approach a site-suitability or accessibility analysis from scratch? Describe data, method, sensitivity checks and communication of uncertainty."
+  domain_environmental:
+    verify:
+      - "You mention {terms}. Describe an environmental or natural-resource analysis you produced for a regulatory or agency audience: data, method and how it was used."
+    gap:
+      - "How would you support an environmental impact assessment with geospatial analysis? Which data, methods and deliverables would you use?"
+  domain_urban_planning:
+    verify:
+      - "You mention {terms}. Describe a planning or transportation analysis you delivered to non-technical decision makers and what changed because of it."
+    gap:
+      - "How would you support a comprehensive plan update with GIS analysis and public-facing maps?"
+  domain_utilities_infrastructure:
+    verify:
+      - "You mention {terms}. Describe a utility or infrastructure data model/migration you led: model design, data quality, tracing and integration with field and asset systems."
+    gap:
+      - "How would you migrate legacy utility data into a network data model while keeping field crews working?"
+  domain_agriculture_forestry:
+    verify:
+      - "You mention {terms}. Describe a crop, forest or land-management product you built: data sources, validation in the field and how users applied it."
+    gap:
+      - "How would you estimate crop condition or forest change over a season using satellite or drone data and verify it in the field?"
+  domain_water_hydrology:
+    verify:
+      - "You mention {terms}. Describe a hydrologic or flood-risk study you contributed to: data, modeling tools, calibration/validation and regulatory use."
+    gap:
+      - "How would you prepare terrain and land-cover inputs for a hydraulic model and verify the resulting flood extents?"
+  domain_emergency_humanitarian_health:
+    verify:
+      - "You mention {terms}. Describe how you delivered maps or analysis under time pressure in an emergency, humanitarian or health response, and how you handled uncertain or crowdsourced data."
+    gap:
+      - "How would you set up rapid geospatial support for a sudden-onset disaster with limited connectivity and imperfect data?"
+  domain_defense_intel:
+    verify:
+      - "You mention {terms}. Describe an imagery or terrain analysis product you produced for a decision maker, including your methods, quality control and how you communicated confidence."
+    gap:
+      - "How would you approach a change-detection task across multiple imagery sources, and how would you report confidence in your findings?"
+  domain_marine_ocean:
+    verify:
+      - "You mention {terms}. Describe a hydrographic, ocean-data or marine-planning project: data sources, processing, quality control and outputs."
+    gap:
+      - "How would you integrate bathymetry, vessel traffic and species data to support a marine spatial planning decision?"
+  domain_geology_energy:
+    verify:
+      - "You mention {terms}. Describe a geoscience or energy-siting analysis you delivered: data, method and how results fed a technical or commercial decision."
+    gap:
+      - "How would you screen candidate sites for a renewable-energy project using geospatial constraints and resource data?"
+  project_leadership:
+    verify:
+      - "You mention {terms}. Describe a geospatial project you managed: scope, team, budget, a significant risk and how you handled it."
+    gap:
+      - "How would you scope, staff and schedule a six-month enterprise GIS migration, and how would you report progress to executives?"
+  research_academic:
+    verify:
+      - "You mention {terms}. Describe a research project from question to publication: methods, how you ensured reproducibility, and your specific contribution."
+    gap:
+      - "How do you make a geospatial analysis reproducible so another team can verify it?"

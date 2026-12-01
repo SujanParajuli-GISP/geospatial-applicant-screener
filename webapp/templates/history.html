@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Evaluated applications <span class="text-muted fs-6">({{ counts.total }})</span></h2>
+  <a href="{{ url_for('index') }}" class="btn btn-primary">+ Evaluate another</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4"><input name="q" value="{{ q }}" class="form-control" placeholder="Search name or file"></div>
+  <div class="col-md-3">
+    <select name="decision" class="form-select" onchange="this.form.submit()">
+      <option value="">All decisions</option>
+      <option value="advance" {{ 'selected' if decision == 'advance' }}>Moves forward ({{ counts.advance }})</option>
+      <option value="review" {{ 'selected' if decision == 'review' }}>Needs review ({{ counts.review }})</option>
+      <option value="decline" {{ 'selected' if decision == 'decline' }}>Does not move forward ({{ counts.decline }})</option>
+    </select>
+  </div>
+  <div class="col-md-3">
+    <select name="sort" class="form-select" onchange="this.form.submit()">
+      <option value="new" {{ 'selected' if sort == 'new' }}>Newest first</option>
+      <option value="score" {{ 'selected' if sort == 'score' }}>Highest score</option>
+      <option value="name" {{ 'selected' if sort == 'name' }}>Name A–Z</option>
+    </select>
+  </div>
+  <div class="col-md-2"><button class="btn btn-outline-secondary w-100">Search</button></div>
+</form>
+
+<div class="card">
+  <table class="table table-hover mb-0 align-middle">
+    <thead><tr><th>Applicant</th><th>Decision</th><th>Score</th><th>Recommendation</th><th>Engine</th><th>Files</th><th>Evaluated</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td><a href="{{ url_for('result', app_id=r.id) }}" class="fw-semibold">{{ r.name }}</a></td>
+        <td><span class="badge badge-{{ r.decision }}">{{ {'advance': 'Moves forward', 'review': 'Needs review', 'decline': 'Does not move'}[r.decision] }}</span></td>
+        <td>{{ '%.1f'|format(r.score) }}</td>
+        <td>{{ r.recommendation }}</td>
+        <td class="text-muted">{{ r.engine }}</td>
+        <td class="small text-muted">{{ (r.files|fromjson)|join(', ') }}</td>
+        <td class="small text-muted">{{ r.created_at }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="text-center text-muted py-4">No applications match.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

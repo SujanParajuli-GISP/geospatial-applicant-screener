@@ -1,0 +1,7 @@
+-r requirements.txt
+
+# tests
+pytest>=8.0
+
+# optional local Flask interface with saved history (python -m webapp)
+flask>=3.0

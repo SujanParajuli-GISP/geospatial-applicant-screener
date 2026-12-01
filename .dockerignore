@@ -1,0 +1,13 @@
+.git
+.venv
+__pycache__
+.pytest_cache
+data
+output*
+webapp/instance
+tests
+docs
+*.pdf
+*.doc
+*.docx
+.streamlit/secrets.toml

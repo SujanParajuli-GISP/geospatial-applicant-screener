@@ -1,0 +1,23 @@
+# Role profile: Agriculture / Forestry Geospatial Analyst
+# Picks areas from config/skill_library.yaml and weights them. Weights are rescaled to total 100.
+profile: agriculture_forestry_gis
+category: "Domain: agriculture & forestry"
+description: "Precision agriculture, crop and forest monitoring, vegetation indices, field data and land management."
+
+job:
+  title: "Agriculture / Forestry Geospatial Analyst"
+  applied_position: "Agriculture / Forestry Geospatial Analyst"
+  seniority_note: "Analyst to senior analyst"
+
+areas:
+  - {id: domain_agriculture_forestry, weight: 30}
+  - {id: remote_sensing, weight: 25}
+  - {id: spatial_analysis_modeling, weight: 15}
+  - {id: spatial_coding, weight: 10}
+  - {id: data_integration, weight: 10}
+  - {id: stakeholder, weight: 10}
+
+gates: [gis_software]
+
+signals:
+  min_years_expected: 3

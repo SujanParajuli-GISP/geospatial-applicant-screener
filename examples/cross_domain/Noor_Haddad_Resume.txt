@@ -1,0 +1,22 @@
+NOOR HADDAD
+Washington, DC | 202-555-0119 | noor.haddad.demo@example.org
+
+SUMMARY
+Cartographer with 9 years designing maps for print, web and published atlases.
+
+EXPERIENCE
+Senior Cartographer, National Mapping Publisher | 2017 - Present
+- Designed and produced thematic maps and a 120-page atlas, setting the symbology, typography, color palette and visual hierarchy for print production in Adobe Illustrator and InDesign.
+- Built vector tile basemaps with Mapbox Studio and Maputnik and styled them for web and mobile; developed story maps and infographics for public audiences.
+- Applied cartographic generalization and Maplex labeling in ArcGIS Pro to produce a topographic map series and shaded relief for national park trail maps.
+- Established a style guide and quality assurance proofing process for all map products; won a NACIS cartography award for a publication-quality relief map.
+- Collaborated with editors and scientists to turn research data into clear map designs.
+
+Cartographic Technician, Regional Planning Office | 2014 - 2017
+- Produced print maps and data visualizations for planning reports using ArcMap and QGIS.
+
+EDUCATION
+M.A., Geography (Cartography)
+
+SKILLS
+ArcGIS Pro, QGIS, Adobe Illustrator, InDesign, Mapbox Studio, color theory, typography

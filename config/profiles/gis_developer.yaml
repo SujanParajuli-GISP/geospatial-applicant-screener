@@ -1,0 +1,24 @@
+# Role profile: GIS Developer / Web GIS Engineer
+# Picks areas from config/skill_library.yaml and weights them. Weights are rescaled to total 100.
+profile: gis_developer
+category: "Software & web GIS"
+description: "Web mapping applications and APIs, OGC services, spatial databases, testing and DevOps."
+
+job:
+  title: "GIS Developer / Web GIS Engineer"
+  applied_position: "GIS Developer / Web GIS Engineer"
+  seniority_note: "Mid to senior engineer"
+
+areas:
+  - {id: web_gis_development, weight: 40}
+  - {id: data_engineering_cloud, weight: 15}
+  - {id: enterprise_gis, weight: 15}
+  - {id: spatial_coding, weight: 10}
+  - {id: cartography_design, weight: 5}
+  - {id: project_leadership, weight: 5}
+  - {id: stakeholder, weight: 10}
+
+gates: [software_development]
+
+signals:
+  min_years_expected: 3

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Evaluate an application{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <h2 class="mb-3">Evaluate an application</h2>
+    <div class="card">
+      <div class="card-body">
+        <p class="text-muted">
+          Upload one applicant’s documents. You will see whether the application <strong>moves forward</strong>, and every
+          score, rule and quote that led to the decision.
+        </p>
+        <form method="post" action="{{ url_for('evaluate') }}" enctype="multipart/form-data" id="evalForm">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Resume / CV <span class="text-danger">*</span></label>
+            <input type="file" name="resume" class="form-control" required>
+            <div class="form-text">A combined resume + cover letter packet is fine here.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Cover letter <span class="text-muted small">(optional)</span></label>
+            <input type="file" name="cover" class="form-control">
+            <div class="form-text">Without one, the score is adjusted on a 90-point scale re-normalized to 100%.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Other documents <span class="text-muted small">(portfolio, work samples, certificates — optional, several allowed)</span></label>
+            <input type="file" name="extras" class="form-control" multiple>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Applicant name <span class="text-muted small">(optional — read from the resume if blank)</span></label>
+            <input type="text" name="name" class="form-control" maxlength="80">
+          </div>
+
+          <details class="mb-3 engine-box">
+            <summary class="fw-semibold">Second opinion from Claude (optional)</summary>
+            {% if llm_ready %}
+              <div class="form-check mt-2">
+                <input class="form-check-input" type="checkbox" name="use_llm" id="use_llm">
+                <label class="form-check-label" for="use_llm">Also have Claude (<code>{{ model }}</code>) read this application</label>
+              </div>
+              <div class="form-check mt-2">
+                <input class="form-check-input" type="checkbox" name="llm_consent" id="llm_consent">
+                <label class="form-check-label small" for="llm_consent">
+                  I confirm that <strong>redacted text</strong> (no e-mail, phone, address or name) may be sent to the Anthropic API
+                  under our hiring-data policy.
+                </label>
+              </div>
+            {% else %}
+              <p class="small text-muted mt-2 mb-0">
+                Not available: set the <code>ANTHROPIC_API_KEY</code> environment variable and restart the app.
+                The rule-based evaluation below works fully offline and never leaves this computer.
+              </p>
+            {% endif %}
+          </details>
+
+          <button type="submit" class="btn btn-primary" id="evalBtn">Evaluate application</button>
+          <span class="text-muted small ms-2" id="busy" hidden>
+            <span class="spinner-border spinner-border-sm"></span> Reading and scoring… scanned files can take a minute.
+          </span>
+          <div class="form-text mt-3">
+            Accepted: {{ allowed }} · up to {{ max_mb }} MB in total. Files are read in memory and deleted immediately;
+            only the result is stored (you can delete it any time).
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="row g-3 mb-4">
+      <div class="col-4"><div class="stat-card"><div class="stat-value text-ok">{{ counts.advance }}</div><div class="stat-label">Move forward</div></div></div>
+      <div class="col-4"><div class="stat-card"><div class="stat-value text-warn">{{ counts.review }}</div><div class="stat-label">Need review</div></div></div>
+      <div class="col-4"><div class="stat-card"><div class="stat-value text-bad">{{ counts.decline }}</div><div class="stat-label">Do not move</div></div></div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header fw-semibold">How the decision is made</div>
+      <div class="card-body small">
+        <ol class="ps-3 mb-2">
+          <li>The documents are read and every SOW requirement is searched for, with the sentence that proves it.</li>
+          <li>Five dimensions are scored 1–10 and weighted to a score out of 100.</li>
+          <li>Must-have checks (Esri/QGIS and a programming language) can cap the result.</li>
+          <li>The score is compared with the thresholds:</li>
+        </ol>
+        <table class="table table-sm mb-0">
+          <tr><td><span class="badge badge-advance">Highly Recommend</span></td><td>≥ {{ th.highly_recommend }}</td><td>moves forward</td></tr>
+          <tr><td><span class="badge badge-advance">Recommend</span></td><td>≥ {{ th.recommend }}</td><td>moves forward</td></tr>
+          <tr><td><span class="badge badge-review">Keep on Hold</span></td><td>≥ {{ th.hold }}</td><td>human review</td></tr>
+          <tr><td><span class="badge badge-decline">Reject</span></td><td>&lt; {{ th.hold }}</td><td>does not move forward</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header fw-semibold d-flex justify-content-between">Recent <a href="{{ url_for('history') }}" class="small">all →</a></div>
+      <ul class="list-group list-group-flush">
+        {% for r in recent %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <a href="{{ url_for('result', app_id=r.id) }}">{{ r.name }}</a>
+          <span><span class="badge badge-{{ r.decision }}">{{ r.recommendation }}</span> <span class="text-muted small ms-1">{{ '%.0f'|format(r.score) }}</span></span>
+        </li>
+        {% else %}
+        <li class="list-group-item text-muted">Nothing evaluated yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.getElementById('evalForm').addEventListener('submit', function () {
+    document.getElementById('evalBtn').disabled = true;
+    document.getElementById('busy').hidden = false;
+  });
+</script>
+{% endblock %}

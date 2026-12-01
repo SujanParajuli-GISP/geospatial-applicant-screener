@@ -1,0 +1,14 @@
+ELENA VOSS
+Austin, TX | 512-555-0111 | elena.voss.demo@example.org
+
+EXPERIENCE
+Retail Analytics Manager, Big Box Stores | 2016 - Present
+- Managed a team of six analysts building dashboards in Tableau and Excel for store performance reporting.
+- Coordinated with marketing stakeholders to define KPI requirements and presented quarterly results to executives.
+- Wrote SQL queries against the sales data warehouse.
+
+EDUCATION
+M.B.A.
+
+SKILLS
+Tableau, SQL, Excel, PowerPoint

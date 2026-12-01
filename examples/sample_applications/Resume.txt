@@ -1,0 +1,17 @@
+MARCUS HALE
+Portland, OR | 503-555-0177 | marcus.hale.demo@example.org
+
+EXPERIENCE
+GIS Technician, County Planning Department | 2018 - Present
+- Produce print maps and posters in ArcMap and ArcGIS Pro for planning reports and public meetings.
+- Digitize parcel boundaries and maintain a file geodatabase of zoning layers.
+- Present map products to county staff and answer GIS data requests from the public.
+
+Cartographer, Regional Parks Office | 2015 - 2018
+- Designed cartographic products and thematic maps of trails and habitat for conservation brochures.
+
+EDUCATION
+B.A., Geography
+
+SKILLS
+ArcGIS Pro, ArcMap, Adobe Illustrator, Excel

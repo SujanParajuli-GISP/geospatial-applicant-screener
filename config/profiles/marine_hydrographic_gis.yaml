@@ -1,0 +1,23 @@
+# Role profile: Marine / Hydrographic GIS Specialist
+# Picks areas from config/skill_library.yaml and weights them. Weights are rescaled to total 100.
+profile: marine_hydrographic_gis
+category: "Domain: marine"
+description: "Hydrographic and bathymetric data, ocean datasets, marine spatial planning, vessel and species data."
+
+job:
+  title: "Marine / Hydrographic GIS Specialist"
+  applied_position: "Marine / Hydrographic GIS Specialist"
+  seniority_note: "Analyst to senior specialist"
+
+areas:
+  - {id: domain_marine_ocean, weight: 35}
+  - {id: data_integration, weight: 15}
+  - {id: spatial_analysis_modeling, weight: 15}
+  - {id: spatial_coding, weight: 15}
+  - {id: cartography_design, weight: 10}
+  - {id: stakeholder, weight: 10}
+
+gates: [gis_software]
+
+signals:
+  min_years_expected: 3

@@ -1,0 +1,22 @@
+LENA OKAFOR
+Boulder, CO | 303-555-0161 | lena.okafor.demo@example.org
+
+SUMMARY
+Remote sensing scientist with 8 years of experience turning satellite imagery into land-cover and change products.
+
+EXPERIENCE
+Remote Sensing Analyst, Earth Observation Institute | 2018 - Present
+- Built Sentinel-2 and Landsat time-series workflows in Google Earth Engine and Python (rasterio, xarray) for annual land cover classification and change detection across 12 countries.
+- Applied atmospheric correction and cloud masking, trained random forest and U-Net models, and reported accuracy assessment with confusion matrices and kappa against field reference data.
+- Processed Sentinel-1 SAR backscatter and InSAR products for flood mapping and deforestation monitoring.
+- Used ENVI and eCognition for object-based image analysis of WorldView and PlanetScope multispectral imagery; computed NDVI and other spectral indices for crop mapping.
+- Presented results to ministry stakeholders and trained local analysts in imagery workflows.
+
+Image Analyst, Environmental Consultancy | 2015 - 2018
+- Classified hyperspectral and multispectral imagery for wetland mapping and burn severity assessment.
+
+EDUCATION
+M.S., Geography (Remote Sensing)
+
+SKILLS
+Google Earth Engine, Python, ENVI, SNAP, QGIS, R, SQL, PyTorch

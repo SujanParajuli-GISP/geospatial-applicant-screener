@@ -1,0 +1,8 @@
+Dear Hiring Manager,
+
+I am writing to apply for the Geographic Information System Support position. For twelve years I have designed enterprise GIS databases and built Python automation for federal environmental programs. At my current employer I coordinate with NOAA scientists and external stakeholders, translate their requirements into repeatable workflows, and train analysts to follow the QA/QC guidelines I wrote.
+
+I would bring the same collaborative approach to this role, integrating Enterprise GIS with long- and short-term planning and recommending procedural changes where they improve data quality.
+
+Sincerely,
+Priya Raman

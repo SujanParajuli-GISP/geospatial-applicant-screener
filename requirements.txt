@@ -1,0 +1,14 @@
+# Runtime dependencies. This is the file Streamlit Community Cloud installs from.
+streamlit>=1.40
+pypdf>=4.0
+pyyaml>=6.0
+openpyxl>=3.1
+
+# Optional Claude review (only used when ANTHROPIC_API_KEY is configured)
+anthropic>=0.60
+
+# Optional OCR for scanned PDFs and photos. Also needs the Tesseract program:
+#   Streamlit Cloud / Docker: listed in packages.txt; Windows: winget install UB-Mannheim.TesseractOCR
+pytesseract>=0.3.10
+pillow>=10.0
+pypdfium2>=4.30

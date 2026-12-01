@@ -1,0 +1,23 @@
+# Role profile: Utilities / Infrastructure GIS Specialist
+# Picks areas from config/skill_library.yaml and weights them. Weights are rescaled to total 100.
+profile: utilities_gis
+category: "Domain: utilities & infrastructure"
+description: "Utility network data models, asset management, field mobility, CAD/GIS integration and data migration."
+
+job:
+  title: "Utilities / Infrastructure GIS Specialist"
+  applied_position: "Utilities / Infrastructure GIS Specialist"
+  seniority_note: "Analyst to senior specialist"
+
+areas:
+  - {id: domain_utilities_infrastructure, weight: 30}
+  - {id: enterprise_gis, weight: 20}
+  - {id: data_integration, weight: 20}
+  - {id: spatial_coding, weight: 10}
+  - {id: project_leadership, weight: 10}
+  - {id: stakeholder, weight: 10}
+
+gates: [gis_software]
+
+signals:
+  min_years_expected: 3

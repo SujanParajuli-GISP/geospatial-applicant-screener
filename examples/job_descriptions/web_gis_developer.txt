@@ -1,0 +1,18 @@
+Senior GIS Software Engineer
+Atlas Mapping Technologies
+
+What you'll do
+- Design and build web mapping applications using React, TypeScript and MapLibre GL.
+- Develop REST APIs in Python (FastAPI) backed by PostgreSQL/PostGIS and publish OGC services (WMS, WFS) with GeoServer.
+- Operate services in AWS using Docker, Kubernetes and CI/CD pipelines.
+- Write automated tests, review code and mentor junior engineers in an agile team.
+
+What you'll need
+- 5+ years of professional software development experience, including 2 years on geospatial applications.
+- Expertise in JavaScript or TypeScript and a modern front-end framework.
+- Experience with spatial databases (PostGIS), vector tiles and GIS APIs.
+- Experience with Git, unit testing and containerised deployments.
+
+Nice to have
+- Experience with the ArcGIS Maps SDK for JavaScript or Cesium for 3D.
+- Familiarity with Terraform.

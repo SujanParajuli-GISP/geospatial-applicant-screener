@@ -1,0 +1,23 @@
+# Role profile: Environmental / Natural Resources GIS Scientist
+# Picks areas from config/skill_library.yaml and weights them. Weights are rescaled to total 100.
+profile: environmental_gis
+category: "Domain: environment"
+description: "Environmental and natural-resource analysis for agency and regulatory work: habitat, NEPA, species data, field collection."
+
+job:
+  title: "Environmental / Natural Resources GIS Scientist"
+  applied_position: "Environmental / Natural Resources GIS Scientist"
+  seniority_note: "Analyst to senior scientist"
+
+areas:
+  - {id: domain_environmental, weight: 30}
+  - {id: spatial_analysis_modeling, weight: 20}
+  - {id: data_integration, weight: 15}
+  - {id: spatial_coding, weight: 15}
+  - {id: remote_sensing, weight: 10}
+  - {id: stakeholder, weight: 10}
+
+gates: [gis_software]
+
+signals:
+  min_years_expected: 3

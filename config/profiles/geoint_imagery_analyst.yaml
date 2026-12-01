@@ -1,0 +1,23 @@
+# Role profile: Geospatial Intelligence / Imagery Analyst
+# Picks areas from config/skill_library.yaml and weights them. Weights are rescaled to total 100.
+profile: geoint_imagery_analyst
+category: "Domain: defense & intelligence"
+description: "Imagery exploitation, terrain and change analysis, mission-support products for defense and intelligence customers."
+
+job:
+  title: "Geospatial Intelligence / Imagery Analyst"
+  applied_position: "Geospatial Intelligence / Imagery Analyst"
+  seniority_note: "Analyst to senior analyst"
+
+areas:
+  - {id: domain_defense_intel, weight: 30}
+  - {id: remote_sensing, weight: 25}
+  - {id: spatial_analysis_modeling, weight: 15}
+  - {id: spatial_coding, weight: 10}
+  - {id: enterprise_gis, weight: 10}
+  - {id: stakeholder, weight: 10}
+
+gates: [gis_software]
+
+signals:
+  min_years_expected: 3

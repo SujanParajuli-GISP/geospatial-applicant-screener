@@ -1,0 +1,38 @@
+# Role profile: GIS Support Specialist / Analyst
+# Picks areas from config/skill_library.yaml and weights them. Weights are rescaled to total 100.
+profile: gis_analyst
+category: "GIS"
+description: "Enterprise GIS and geodatabases, Python/SQL automation, multi-source data integration with QA/QC, environmental and federal-agency work, stakeholder coordination. (The original SOW.)"
+
+job:
+  title: "GIS Support Specialist / Analyst"
+  applied_position: "GIS Support Specialist / Analyst"
+  seniority_note: "Senior-level SME and team-lead role"
+
+areas:
+  - {id: enterprise_gis, weight: 30}
+  - {id: spatial_coding, weight: 30}
+  - {id: data_integration, weight: 20}
+  - {id: environmental_carto, weight: 10}
+  - {id: stakeholder, weight: 10}
+
+gates: [esri_or_equivalent, programming]
+
+signals:
+  min_years_expected: 5
+
+# Employer / posting phrases that must not earn points (the Ocean Associates NMFS OPR posting).
+ignore_phrases:
+  - 'ocean\s+associates(?:,?\s*inc\.?)?'
+  - '\boai\b'
+  - 'geographic\s+information\s+systems?\s+support(?:\s+specialist)?'
+  - 'gis\s+support(?:\s+specialist)?'
+  - 'office\s+of\s+protected\s+resources'
+  - 'nmfs\s+opr'
+
+# Ignored in COVER LETTERS only (applicants echo the agency named in the posting; a resume mention still counts)
+cover_letter_ignore_phrases:
+  - '\bnmfs\b'
+  - 'national\s+marine\s+fisheries\s+service'
+  - 'noaa\s+fisheries'
+  - 'protected\s+resources'

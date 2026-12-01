@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+{% block title %}{{ d.candidate.name }}{% endblock %}
+
+{% macro bar(pct, cls='') %}
+<div class="progress prog"><div class="progress-bar {{ cls }}" style="width: {{ pct }}%"></div></div>
+{% endmacro %}
+
+{% block content %}
+{% set dec = d.decision %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h2 class="mb-0">{{ d.candidate.name }}</h2>
+    <div class="text-muted small">{{ d.meta.position }} · evaluated {{ row.created_at }} · engine: <strong>{{ d.meta.engine }}</strong></div>
+  </div>
+  <div class="d-flex gap-2 mt-2 mt-md-0">
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('report', app_id=row.id) }}">Download report (.md)</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('data_json', app_id=row.id) }}">All metrics (.json)</a>
+    <button class="btn btn-outline-secondary btn-sm" onclick="window.print()">Print</button>
+    <form method="post" action="{{ url_for('delete', app_id=row.id) }}" onsubmit="return confirm('Delete this result permanently?')">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="btn btn-outline-danger btn-sm">Delete</button>
+    </form>
+  </div>
+</div>
+
+<!-- ── DECISION ───────────────────────────────────────────────────────────── -->
+<div class="decision decision-{{ dec.key }} mb-4">
+  <div class="row align-items-center g-3">
+    <div class="col-md-8">
+      <div class="decision-kicker">Decision</div>
+      <div class="decision-headline">{{ dec.headline }}</div>
+      <div class="decision-sub">{{ dec.sub }}</div>
+      <div class="mt-2"><span class="badge bg-light text-dark fs-6">{{ dec.recommendation }}</span></div>
+    </div>
+    <div class="col-md-4 text-md-end">
+      <div class="score-big">{{ '%.1f'|format(dec.score) }}<span>/100</span></div>
+      {% if dec.key != 'advance' %}
+        <div class="small">{{ th.points_to_advance }} points short of moving forward ({{ th.recommend }})</div>
+      {% else %}
+        <div class="small">{{ '%.1f'|format(dec.score - th.recommend) }} points above the advance line ({{ th.recommend }})</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="scale mt-4">
+    <div class="scale-track">
+      <div class="scale-zone zone-decline" style="width: {{ th.hold }}%"></div>
+      <div class="scale-zone zone-review" style="left: {{ th.hold }}%; width: {{ th.recommend - th.hold }}%"></div>
+      <div class="scale-zone zone-adv" style="left: {{ th.recommend }}%; width: {{ 100 - th.recommend }}%"></div>
+      {% for m in [th.hold, th.recommend, th.highly_recommend] %}<div class="scale-tick" style="left: {{ m }}%"><span>{{ m }}</span></div>{% endfor %}
+      <div class="scale-marker" style="left: {{ dec.score }}%"><span>{{ '%.1f'|format(dec.score) }}</span></div>
+    </div>
+    <div class="scale-labels"><span style="width: {{ th.hold }}%">Does not move</span><span style="width: {{ th.recommend - th.hold }}%">Review</span><span style="width: {{ 100 - th.recommend }}%">Moves forward</span></div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <!-- ── WHY ───────────────────────────────────────────────────────────── -->
+    <div class="card mb-4">
+      <div class="card-header fw-semibold">Why this decision</div>
+      <div class="card-body">
+        <ol class="mb-2">{% for s in d.reasoning %}<li class="mb-1">{{ s }}</li>{% endfor %}</ol>
+        <p class="mb-0 fw-semibold">{{ d.narrative.justification }}</p>
+      </div>
+    </div>
+
+    <!-- ── SCORE BREAKDOWN ───────────────────────────────────────────────── -->
+    <div class="card mb-4">
+      <div class="card-header fw-semibold">Score breakdown <span class="text-muted fw-normal small">— five dimensions from the SOW</span></div>
+      <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Dimension</th><th class="text-end">Weight</th><th style="min-width:160px">Raw (1–10)</th><th class="text-end">Evidence points</th><th class="text-end">Weighted</th></tr></thead>
+        <tbody>
+        {% for x in d.dimensions %}
+          <tr class="{{ 'excluded' if x.excluded }}">
+            <td class="fw-semibold">{{ x.label }}{% if x.excluded %}<div class="small text-muted fw-normal">excluded from total (no cover letter)</div>{% endif %}</td>
+            <td class="text-end">{{ '%g'|format(x.weight) }}%</td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <span class="raw-num">{{ '%g'|format(x.raw) }}</span>
+                {{ bar(x.pct, 'bg-ok' if x.raw >= 7 else ('bg-warn' if x.raw >= 4 else 'bg-bad')) }}
+              </div>
+            </td>
+            <td class="text-end text-muted">{% if x.target %}{{ '%.1f'|format(x.points) }} / {{ '%g'|format(x.target) }}{% else %}—{% endif %}</td>
+            <td class="text-end fw-semibold">{{ '%.1f'|format(x.weighted) if not x.excluded else '—' }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr class="table-light">
+            <td class="fw-bold">Total</td><td class="text-end">{{ '%g'|format(d.score_math.included_weight) }}%</td><td></td><td></td>
+            <td class="text-end fw-bold">{{ '%.1f'|format(dec.score) }} / 100</td>
+          </tr>
+        </tfoot>
+      </table>
+      </div>
+      <div class="card-footer small text-muted">
+        Weighted = raw ÷ 10 × weight.
+        {% if d.score_math.normalized %}
+          Cover letter missing: sum of weighted scores = {{ d.score_math.sum_weighted }} of {{ '%g'|format(d.score_math.included_weight) }} possible →
+          × 100 ÷ {{ '%g'|format(d.score_math.included_weight) }} = <strong>{{ '%.1f'|format(dec.score) }}</strong>.
+          <em>{{ d.score_math.note }}</em>
+        {% else %}
+          Sum of weighted scores = <strong>{{ d.score_math.sum_weighted }}</strong>.
+        {% endif %}
+        {% if d.meta.engine == 'rules' %}Raw = 1 + 9 × (evidence points ÷ target points), capped at 10.{% endif %}
+      </div>
+    </div>
+
+    <!-- ── PER-DIMENSION DETAIL ──────────────────────────────────────────── -->
+    <h5 class="mb-2">Evidence behind each score</h5>
+    <div class="accordion mb-4" id="dimAcc">
+      {% for x in d.dimensions %}
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button {{ '' if loop.first else 'collapsed' }}" type="button" data-bs-toggle="collapse" data-bs-target="#dim{{ loop.index }}">
+            <span class="me-auto">{{ x.label }}</span>
+            <span class="badge {{ 'bg-ok' if x.raw >= 7 else ('bg-warn' if x.raw >= 4 else 'bg-bad') }} me-2">{{ '%g'|format(x.raw) }} / 10</span>
+          </button>
+        </h2>
+        <div id="dim{{ loop.index }}" class="accordion-collapse collapse {{ 'show' if loop.first }}" data-bs-parent="#dimAcc">
+          <div class="accordion-body">
+            {% if x.evidence %}
+              <h6>Quoted evidence</h6>
+              <ul class="quotes">{% for e in x.evidence %}<li>“{{ e.snippet }}” <span class="text-muted small">— {{ e.file }}</span></li>{% endfor %}</ul>
+            {% else %}
+              <p class="text-muted">No supporting text found for this dimension, so it scores the minimum (1).</p>
+            {% endif %}
+            {% if x.notes %}<p class="small"><strong>Model’s rationale:</strong> {{ x.notes|join(' ') }}</p>{% endif %}
+
+            {% if x.terms %}
+              <h6 class="mt-3">Terms found and the points each earned</h6>
+              <div class="table-responsive">
+              <table class="table table-sm term-table">
+                <thead><tr><th>Term</th><th class="text-end">Rubric pts</th><th>How it was found</th><th class="text-end">Earned</th><th>Seen in</th></tr></thead>
+                <tbody>
+                {% for t in x.terms %}
+                  <tr>
+                    <td><code>{{ t.term }}</code>{% if t.mentions > 1 %} <span class="text-muted small">×{{ t.mentions }}</span>{% endif %}</td>
+                    <td class="text-end">{{ '%g'|format(t.base) }}</td>
+                    <td>
+                      {% if t.applied %}<span class="chip chip-good" title="Used in a real sentence about work">applied</span>
+                      {% else %}<span class="chip chip-weak" title="Only appears in a skills list or short line">skills list ×{{ t.applied_factor }}</span>{% endif %}
+                      {% if t.other_doc_factor != 1 %}<span class="chip chip-weak">non-core doc ×{{ t.other_doc_factor }}</span>{% endif %}
+                      {% if t.corroboration != 1 %}<span class="chip chip-good">in 2+ documents ×{{ t.corroboration }}</span>{% endif %}
+                      {% if t.cover_only != 1 %}<span class="chip chip-weak">cover letter only ×{{ t.cover_only }}</span>{% endif %}
+                      {% if t.depth != 1 %}<span class="chip chip-good">used 3+ times ×{{ t.depth }}</span>{% endif %}
+                    </td>
+                    <td class="text-end fw-semibold">{{ '%.2f'|format(t.points) }}</td>
+                    <td class="small text-muted" title="{{ t.snippet }}">{{ t.file }}</td>
+                  </tr>
+                {% endfor %}
+                </tbody>
+                <tfoot><tr class="table-light"><td colspan="3" class="text-end">Total evidence points</td><td class="text-end fw-bold">{{ '%.1f'|format(x.points) }}</td><td class="small text-muted">target {{ '%g'|format(x.target) }} = 10/10</td></tr></tfoot>
+              </table>
+              </div>
+            {% endif %}
+            {% if x.unmatched %}
+              <details>
+                <summary class="small text-muted">Rubric terms <strong>not found</strong> ({{ x.unmatched|length }}) — what would have added points</summary>
+                <p class="small mt-2 mb-0">{% for u in x.unmatched %}<span class="chip chip-miss">{{ u.term }} +{{ '%g'|format(u.base) }}</span> {% endfor %}</p>
+              </details>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- ── NARRATIVE ─────────────────────────────────────────────────────── -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-6">
+        <div class="card h-100"><div class="card-header fw-semibold text-ok">Strengths</div>
+          <ul class="list-group list-group-flush">{% for a, t in d.narrative.strengths %}<li class="list-group-item small"><strong>{{ a }}:</strong> {{ t }}</li>{% endfor %}</ul></div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100"><div class="card-header fw-semibold text-warn">Gaps &amp; risks</div>
+          <ul class="list-group list-group-flush">{% for a, t in d.narrative.gaps %}<li class="list-group-item small"><strong>{{ a }}:</strong> {{ t }}</li>{% endfor %}</ul></div>
+      </div>
+    </div>
+    <div class="card mb-4">
+      <div class="card-header fw-semibold">Suggested interview questions</div>
+      <ol class="list-group list-group-numbered list-group-flush">
+        {% for p, q in d.narrative.questions %}<li class="list-group-item small"><strong>{{ p }}:</strong> {{ q }}</li>{% endfor %}
+      </ol>
+    </div>
+  </div>
+
+  <!-- ── SIDEBAR ─────────────────────────────────────────────────────────── -->
+  <div class="col-lg-4">
+    <div class="card mb-4">
+      <div class="card-header fw-semibold">Must-have checks</div>
+      <ul class="list-group list-group-flush">
+        {% for g in d.gates %}
+        <li class="list-group-item small d-flex gap-2">
+          <span class="gate {{ 'gate-pass' if g.passed else 'gate-fail' }}">{{ '✓' if g.passed else '✗' }}</span>
+          <span><strong>{{ g.name or "Requirement" }}</strong><br>{% if g.passed %}<span class="text-muted">Evidence found in the documents.</span>{% else %}<span class="text-bad">{{ g.label }}</span>{% endif %}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      <div class="card-footer small text-muted">A failed check caps the result at “Keep on Hold”, however high the score.</div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header fw-semibold">Experience &amp; leadership signals</div>
+      <table class="table table-sm mb-0 small">
+        <tr><td>Years stated in documents</td><td class="text-end">{{ d.signals.years_stated if d.signals.years_stated is not none else '—' }}</td></tr>
+        <tr><td>Career span from dated roles <span class="text-muted">(estimate)</span></td><td class="text-end">{{ d.signals.career_span if d.signals.career_span is not none else '—' }}</td></tr>
+        <tr><td>Expected for this senior role</td><td class="text-end">≥ {{ d.signals.years_expected }} {% if not d.signals.years_ok %}<span class="chip chip-weak">below</span>{% endif %}</td></tr>
+        <tr><td>Leadership statements</td><td class="text-end">{{ d.signals.leadership_hits }}</td></tr>
+        <tr><td>Certifications</td><td class="text-end">{{ d.signals.certifications|join(', ') or 'none seen' }}</td></tr>
+      </table>
+      {% if d.signals.leadership_snippet %}<div class="card-footer small">“{{ d.signals.leadership_snippet }}”</div>{% endif %}
+      <div class="card-footer small text-muted">Informational (team-lead role); not part of the 100 points.</div>
+    </div>
+
+    {% if d.comparison %}
+    <div class="card mb-4">
+      <div class="card-header fw-semibold">Rules vs Claude</div>
+      <table class="table table-sm mb-0 small">
+        <thead><tr><th></th><th class="text-end">Rules</th><th class="text-end">Claude</th></tr></thead>
+        {% for c in d.comparison.dims %}<tr><td>{{ c.label }}</td><td class="text-end">{{ '%g'|format(c.rules) }}</td><td class="text-end">{{ '%g'|format(c.llm) }}</td></tr>{% endfor %}
+        <tr class="fw-bold"><td>Total</td><td class="text-end">{{ '%.1f'|format(d.comparison.rules_total) }}</td><td class="text-end">{{ '%.1f'|format(d.comparison.llm_total) }}</td></tr>
+        <tr><td>Recommendation</td><td class="text-end">{{ d.comparison.rules_recommendation }}</td><td class="text-end">{{ d.comparison.llm_recommendation }}</td></tr>
+      </table>
+      <div class="card-footer small text-muted">Final decision uses Claude’s scores ({{ d.comparison.model }}); totals are computed locally.</div>
+    </div>
+    {% endif %}
+
+    <div class="card mb-4">
+      <div class="card-header fw-semibold">Documents read</div>
+      <ul class="list-group list-group-flush">
+        {% for f in d.candidate.files %}
+        <li class="list-group-item small">
+          <div class="fw-semibold text-break">{{ f.name }}</div>
+          <span class="chip">{{ f.type }}</span>
+          <span class="chip {{ 'chip-good' if f.quality == 'ok' else 'chip-weak' }}">{{ f.quality }}</span>
+          <span class="text-muted">{{ '{:,}'.format(f.chars) }} characters</span>
+          {% for w in f.warnings %}<div class="text-warn">{{ w }}</div>{% endfor %}
+          {% if f.error %}<div class="text-bad">{{ f.error }}</div>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      <div class="card-footer small text-muted">
+        Resume: {{ 'found' if d.candidate.has_resume else 'NOT found' }} · Cover letter: {{ 'found' if d.candidate.has_cover else 'not provided' }}
+      </div>
+    </div>
+
+    {% if d.flags %}
+    <div class="card mb-4 border-warning">
+      <div class="card-header fw-semibold text-warn">Flags for a human</div>
+      <ul class="list-group list-group-flush">{% for f in d.flags %}<li class="list-group-item small">⚑ {{ f }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+
+    <div class="card mb-4">
+      <div class="card-header fw-semibold">Scoring rules used</div>
+      <div class="card-body small">
+        <ul class="ps-3 mb-2">
+          <li>A line counts as <em>applied</em> evidence at ≥ {{ d.scoring_rules.applied_min_words }} words; skills-list mentions earn ×{{ d.scoring_rules.list_only_factor }}.</li>
+          <li>Backed in two documents: ×{{ d.scoring_rules.corroboration_factor }}. Cover-letter-only claim: ×{{ d.scoring_rules.cover_only_factor }}. Non-core document: ×{{ d.scoring_rules.other_doc_factor }}. Three or more applied uses: ×1.25.</li>
+          <li>The employer’s name and job title never earn points.</li>
+        </ul>
+        <a href="{{ url_for('rubric_page') }}">See the full rubric →</a>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="text-muted small">This result is a screening aid based only on the submitted documents. It does not verify claims, and a person must confirm any decision.</p>
+{% endblock %}
