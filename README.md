@@ -17,7 +17,8 @@ research, management — against the job's own requirements, with evidence for e
   redacted before any API call; `--blind` mode hides names.
 
 > It ranks and explains; **a human makes every hiring decision.**
-
+## Hosted Online
+* [geospatial-applicant-screener](https://geospatial-applicant-screener.streamlit.app/)
 ## Quick start
 
 ```bash
