@@ -9,7 +9,7 @@ OPERATOR = "the operator of this service"          # replace with your company n
 CONTACT = "the contact address shown by the operator"
 
 PRIVACY_NOTICE = f"""
-### Privacy Notice (template - version 2026-12)
+### Privacy Notice
 
 **Who we are.** This service is run by {OPERATOR}. Questions or requests: {CONTACT}.
 
@@ -43,7 +43,7 @@ served over HTTPS. No system is perfectly secure; report a vulnerability to the 
 """
 
 TERMS = """
-### Terms of Use (template)
+### Terms of Use
 
 1. **Screening aid only.** Scores and recommendations are produced by a rules-based tool from the documents you provide. They are advice, not
    a decision. Employers remain responsible for every hiring decision and must apply their own legal obligations (equal opportunity,
