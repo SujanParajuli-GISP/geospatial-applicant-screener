@@ -260,7 +260,7 @@ already has a leadership area).
 ## 4.11 Streamlit application and hosting
 
 ```
-browser ── streamlit_app.py ──► auth.require_login()  (APP_PASSWORD from secrets/env; guess limit)
+browser ── streamlit_app.py ──► accounts_ui.require_account()  (accounts.py: scrypt, lockout, consent; role → page set)
              │
              ├─ 🎯 Job criteria  state.set_profile() → rubric_from_profile() → st.session_state
              ├─ ➕ Add            single: single.evaluate_files()  |  bulk: temp dirs → pipeline.run(Options(rubric=…))
@@ -276,7 +276,10 @@ browser ── streamlit_app.py ──► auth.require_login()  (APP_PASSWORD fr
   charts are embedded as base64 `data:image/svg+xml` images (also script-proof). All styling lives in `streamlit_ui/theme.py`; visuals in `charts.py`.
 * **Safe rendering:** applicant-supplied strings are escaped (`render.esc`) before Markdown display (no LaTeX/HTML injection); HTML is used only for
   tool-generated banner/scale strings.
-* **Secrets:** `APP_PASSWORD` and `ANTHROPIC_API_KEY` read from Streamlit secrets, then environment variables; `.streamlit/secrets.toml` is git-ignored.
+* **Accounts and roles:** `geospatial_screener/accounts.py` (SQLite) + `streamlit_ui/accounts_ui.py`; employers get the hiring workspace, job seekers get
+  resume check / learning plan (`applicant.py`, `geospatial_screener/learning.py`, `config/learning_resources.yaml`). Details: `docs/SECURITY_PRIVACY.md`.
+* **Look:** CRM-style top bar (white, coloured rule), stat cards, navy table headers, navy/teal palette (`theme.py`).
+* **Secrets:** `EMPLOYER_INVITE_CODE`, `ALLOW_SIGNUPS`, `SCREENER_DB` and `ANTHROPIC_API_KEY` read from Streamlit secrets, then environment variables; `.streamlit/secrets.toml` is git-ignored.
 * **Claude in the hosted app:** visible only with a key; per-run consent tick; batch use capped by `max_llm` (top candidates by rule score).
 * **Deployment targets:** Streamlit Community Cloud (`requirements.txt`, `packages.txt` for Tesseract/antiword), Hugging Face Spaces, or any container
   host (`Dockerfile`). See `docs/DEPLOYMENT.md`.

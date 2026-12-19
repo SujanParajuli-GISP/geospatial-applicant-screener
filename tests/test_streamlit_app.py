@@ -12,11 +12,27 @@ from geospatial_screener.single import UploadedFile, evaluate_files  # noqa: E40
 from tests.conftest import ROOT  # noqa: E402
 
 APP = str(ROOT / "streamlit_app.py")
-DASH, PIPE, ADD, CRIT, HELP = "📊 Dashboard", "🗂️ Pipeline", "➕ Add applicants", "🎯 Job criteria", "❔ Help"
+DASH, PIPE, ADD, CRIT, HELP, ACC = "📊 Dashboard", "🗂️ Pipeline", "➕ Add applicants", "🎯 Job criteria", "❔ Help", "🔒 Account"
 
 
-def new_app() -> AppTest:
-    return AppTest.from_file(APP, default_timeout=120)
+@pytest.fixture(autouse=True)
+def _db(tmp_path, monkeypatch):
+    monkeypatch.setenv("SCREENER_DB", str(tmp_path / "accounts.db"))
+
+
+def make_user(role="employer", email=None):
+    from geospatial_screener import accounts
+    user, _ = accounts.register(email or f"{role}@example.com", "Correct-horse-9", "Test Person", role,
+                                organization="Acme Geo" if role == "employer" else "", consent=True)
+    return user
+
+
+def new_app(role="employer") -> AppTest:
+    import time
+    at = AppTest.from_file(APP, default_timeout=120)
+    at.session_state["user"] = make_user(role)
+    at.session_state["_seen"] = time.time()
+    return at
 
 
 def html_of(at) -> str:
@@ -35,7 +51,7 @@ def test_every_page_renders_without_errors(monkeypatch):
     monkeypatch.delenv("APP_PASSWORD", raising=False)
     at = new_app().run()
     assert not at.exception
-    for page in (PIPE, ADD, CRIT, HELP, DASH):
+    for page in (PIPE, ADD, CRIT, HELP, ACC, DASH):
         at.radio(key="nav").set_value(page).run()
         assert not at.exception, page
 
@@ -135,23 +151,74 @@ def test_exports_contain_the_ranked_applicants():
     assert (c["total"], c["advance"], c["decline"]) == (2, 1, 1)
 
 
-def test_password_gate(monkeypatch):
-    monkeypatch.setenv("APP_PASSWORD", "s3cret-pass")
-    at = new_app().run()
-    assert at.text_input and not at.radio                                          # login form only
-    at.text_input[0].set_value("wrong").run()
-    next(b for b in at.button).click().run()
-    assert any("Incorrect" in e.value for e in at.error)
-    assert not at.radio
-    at.text_input[0].set_value("s3cret-pass").run()
-    next(b for b in at.button).click().run()
-    assert at.radio and not at.exception                                           # signed in
+def test_nothing_is_shown_without_an_account():
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    assert not at.exception
+    assert "nav" not in [r.key for r in at.radio]       # no navigation, no data
+    assert [t.label for t in at.tabs][:3] == ["Sign in", "Create account", "Forgot password"]
 
 
-def test_no_password_shows_warning(monkeypatch):
-    monkeypatch.delenv("APP_PASSWORD", raising=False)
-    at = new_app().run()
-    assert "No access password is set" in html_of(at)
+def test_sign_in_flow_and_wrong_password():
+    from geospatial_screener import accounts
+    accounts.register("pat@example.com", "Correct-horse-9", "Pat Lee", "employer", organization="Acme", consent=True)
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    form = at.tabs[0]
+    form.text_input[0].set_value("pat@example.com")
+    form.text_input[1].set_value("wrong-password-1")
+    form.button[0].click().run()
+    assert any("incorrect" in e.value for e in at.error) and "nav" not in [r.key for r in at.radio]
+    at.tabs[0].text_input[0].set_value("pat@example.com")
+    at.tabs[0].text_input[1].set_value("Correct-horse-9")
+    at.tabs[0].button[0].click().run()
+    assert "nav" in [r.key for r in at.radio] and not at.exception
+
+
+def test_applicant_sees_job_seeker_pages_only():
+    at = new_app("applicant").run()
+    assert not at.exception
+    opts = list(at.radio(key="nav").options)
+    assert opts == ["🏠 My dashboard", "📄 Check my resume", "📚 Learning plan", ACC]
+    for page in opts:
+        at.radio(key="nav").set_value(page).run()
+        assert not at.exception, page
+    assert "Pipeline" not in " ".join(opts)
+
+
+def test_applicant_resume_check_gives_score_gaps_and_learning_links():
+    at = new_app("applicant").run()
+    at.radio(key="nav").set_value("📄 Check my resume").run()
+    assert not at.exception
+    sample = ROOT / "examples" / "sample_applications" / "Elena_Voss_Resume.txt"
+    from streamlit_ui import applicant
+    from geospatial_screener import learning as L
+    from geospatial_screener.config import load_rubric, DEFAULT_PROFILE
+    out = evaluate_files(load_rubric(DEFAULT_PROFILE), [UploadedFile(sample.name, sample.read_bytes(), "resume")])
+    gaps = L.gap_report(out.data)
+    res = {"role_title": "GIS Analyst", "profile_id": "gis_analyst", "score": out.data["decision"]["score"],
+           "standing": L.standing(out.data["decision"]["score"], out.data["thresholds"]), "gaps": gaps,
+           "tips": L.resume_tips(out.data), "data": out.data, "saved": False}
+    at.session_state["app_result"] = res
+    at.run()
+    assert not at.exception
+    page = html_of(at)
+    assert "Scores by skill area" in page and "data:image/svg+xml;base64" in page
+    assert [t.label for t in at.tabs][-3:] == ["Where you stand", "Improve your resume", "Learning plan"]
+    assert [c for c in at.checkbox if c.key and c.key.startswith("done_chk")]       # tick-off boxes for the plan items
+
+
+def test_applicant_can_save_scores_and_delete_account():
+    from geospatial_screener import accounts
+    at = new_app("applicant").run()
+    uid = at.session_state["user"]["id"]
+    accounts.save_assessment(uid, "GIS Analyst", 61.0, "possible", [{"key": "spatial_coding", "label": "Coding", "weight": 30, "pct": 40, "missing": ["sql"]}])
+    at.radio(key="nav").set_value("📚 Learning plan").run()
+    assert not at.exception and "Based on your check" in " ".join(c.value for c in at.caption)
+    assert accounts.list_assessments(uid)[0]["score"] == 61.0
+
+
+def test_employer_cannot_reach_applicant_pages():
+    at = new_app("employer").run()
+    assert "📄 Check my resume" not in list(at.radio(key="nav").options)
 
 
 def test_blind_bulk_import_hides_names_everywhere():

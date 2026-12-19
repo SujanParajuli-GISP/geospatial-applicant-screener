@@ -62,7 +62,7 @@ data/  output*/             your applicant files and results — git-ignored, ne
 ## Privacy and safety
 
 * `data/`, `output*/`, secrets and common applicant file types are git-ignored. Keep real applications out of the repository.
-* The hosted app stores nothing server-side; set `APP_PASSWORD` before sharing the link (see DEPLOYMENT.md).
+* Users must register and sign in (employer or job-seeker accounts, scrypt-hashed passwords, lockout, recovery code, idle timeout). Resume files are never stored; users can export or delete their data. See `docs/SECURITY_PRIVACY.md` before going live.
 * Claude modes need an API key **and** a consent tick; only redacted text is sent.
 * Text inside applications is treated as data, never as instructions (prompt-injection resistant and flagged).
 

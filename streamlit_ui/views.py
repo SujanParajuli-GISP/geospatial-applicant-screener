@@ -76,7 +76,7 @@ def dashboard_view() -> None:
         st.warning(f"{len(stale)} applicant(s) were scored with different criteria than the ones now active. Re-add them to re-score, or clear the list.", icon="⚠️")
 
     k = st.columns(5)
-    tiles = [("👥", c["total"], "Applicants", "#f1edff", VIOLET), ("🚀", c["advance"], "Move forward", "#e3f8f0", MINT),
+    tiles = [("👥", c["total"], "Applicants", "#e6f4ef", VIOLET), ("🚀", c["advance"], "Move forward", "#e3f8f0", MINT),
              ("👀", c["review"], "Need review", "#fff3dc", AMBER), ("🚫", c["decline"], "Do not move", "#fde8e8", CORAL),
              ("⭐", f"{c['top']:.0f}", "Top score", "#e8f0ff", SKY)]
     for col, (ic, v, lab, bg, fg) in zip(k, tiles):

@@ -142,7 +142,7 @@ def _documents(d: dict) -> None:
     c1, c2 = st.columns(2)
     with c1:
         rows = "".join(
-            f'<div style="padding:.5rem 0;border-bottom:1px solid #f1edff"><b>{C.esc(f["name"])}</b><br>{C.tag(f["type"])}'
+            f'<div style="padding:.5rem 0;border-bottom:1px solid #e6f4ef"><b>{C.esc(f["name"])}</b><br>{C.tag(f["type"])}'
             f'{C.tag(f["quality"], "tag-good" if f["quality"] == "ok" else "tag-weak")}<span class="gs-sub">{f["chars"]:,} characters</span>'
             + "".join(f'<div class="gs-sub" style="color:#a76a00">⚠ {C.esc(w)}</div>' for w in f["warnings"])
             + (f'<div class="gs-sub" style="color:#c23b3b">✗ {C.esc(f["error"])}</div>' if f["error"] else "") + "</div>" for f in d["candidate"]["files"])

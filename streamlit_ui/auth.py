@@ -1,14 +1,17 @@
-"""Access control and secret handling for the hosted app.
+"""Secrets and configuration helpers for the hosted app.
 
-A public Streamlit URL is reachable by anyone. This app handles applicant data, so set APP_PASSWORD in the
-app's Secrets (Streamlit Community Cloud) or as an environment variable; the app then asks for it before
-showing anything. Prefer ALSO restricting who can view the app in the platform's sharing settings.
+Accounts, sign-in and the UI for them live in accounts_ui.py (storage and rules in geospatial_screener/accounts.py).
+
+Optional settings (Streamlit Secrets or environment variables):
+  ANTHROPIC_API_KEY      enables the optional Claude review
+  EMPLOYER_INVITE_CODE   when set, employer registration requires this code (keeps competitors/spammers out of hiring workspaces)
+  ALLOW_SIGNUPS          "false" closes registration (existing users can still sign in)
+  SESSION_IDLE_MINUTES   idle sign-out, default 30
+  SCREENER_DB            path of the SQLite accounts database, default data/accounts.db
 """
 from __future__ import annotations
 
-import hmac
 import os
-import time
 
 import streamlit as st
 
@@ -30,6 +33,12 @@ def export_api_key() -> None:
         os.environ["ANTHROPIC_API_KEY"] = key
 
 
+def export_db_path() -> None:
+    path = get_secret("SCREENER_DB")
+    if path:
+        os.environ["SCREENER_DB"] = path
+
+
 def llm_ready() -> bool:
     if not os.environ.get("ANTHROPIC_API_KEY"):
         return False
@@ -40,29 +49,16 @@ def llm_ready() -> bool:
     return True
 
 
-MAX_FAILS = 5
+def signups_open() -> bool:
+    return (get_secret("ALLOW_SIGNUPS", "true") or "true").strip().lower() not in ("false", "0", "no", "off")
 
 
-def require_login() -> None:
-    """Block the app behind APP_PASSWORD when one is configured; warn loudly when it is not."""
-    password = get_secret("APP_PASSWORD")
-    if not password:
-        return                  # a warning banner is shown in the top bar (streamlit_app.py)
-    if st.session_state.get("authed"):
-        return
-    st.title("🗺️ Geospatial Applicant Screener")
-    st.write("This application is protected. Enter the access password to continue.")
-    if st.session_state.get("fails", 0) >= MAX_FAILS:
-        st.error("Too many incorrect attempts in this session. Reload the page to try again.")
-        st.stop()
-    with st.form("login"):
-        entered = st.text_input("Password", type="password")
-        ok = st.form_submit_button("Sign in")
-    if ok:
-        if hmac.compare_digest(entered.encode(), password.encode()):
-            st.session_state["authed"] = True
-            st.rerun()
-        st.session_state["fails"] = st.session_state.get("fails", 0) + 1
-        time.sleep(1)                       # slow down guessing
-        st.error("Incorrect password.")
-    st.stop()
+def employer_invite_code() -> str | None:
+    return get_secret("EMPLOYER_INVITE_CODE") or None
+
+
+def idle_minutes() -> int:
+    try:
+        return max(5, int(get_secret("SESSION_IDLE_MINUTES", "30") or 30))
+    except ValueError:
+        return 30

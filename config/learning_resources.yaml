@@ -1,0 +1,376 @@
+# Learning catalog used by the applicant "Skill-gap & learning plan" feature.
+#
+# Sources (all linked, nothing copied):
+#   sujan_resources  - https://sujanparajuli-gisp.github.io/SujanParajuli/resources/
+#   sujan_projects   - https://sujanparajuli-gisp.github.io/SujanParajuli/projects/
+#   sujan_github     - https://github.com/SujanParajuli-GISP
+#   spatialthoughts  - https://spatialthoughts.com/learning-paths/  (structure of paths + a few courses)
+#   isaac_skills     - https://isaac.earth/geospatial-skills/  (modern cloud-native tooling workflows, Apache-2.0)
+# `areas` lists the skill-area ids of config/skill_library.yaml a resource helps build.
+# Review the links before publishing; web pages change. YouTube items are SEARCH links, not specific videos.
+version: 1
+sources:
+  sujan_resources: {label: "Sujan's Resources", url: "https://sujanparajuli-gisp.github.io/SujanParajuli/resources/"}
+  sujan_projects:  {label: "Sujan's Projects",  url: "https://sujanparajuli-gisp.github.io/SujanParajuli/projects/"}
+  sujan_github:    {label: "Sujan's GitHub",     url: "https://github.com/SujanParajuli-GISP"}
+  spatialthoughts: {label: "Spatial Thoughts",   url: "https://spatialthoughts.com/learning-paths/"}
+  isaac_skills:    {label: "Geospatial Skills Catalog (isaac.earth)", url: "https://isaac.earth/geospatial-skills/"}
+
+resources:
+  # ---------- Sujan's projects: hands-on notebooks (each opens in Colab) ----------
+  - {id: nb_dem, title: "Download & clip a DEM for any U.S. state", kind: notebook, source: sujan_projects, level: Beginner,
+     url: "https://sujanparajuli-gisp.github.io/SujanParajuli/projects/Module_1_Downloading_DEM_OpenTopography/",
+     colab: "https://colab.research.google.com/github/SujanParajuli-GISP/SujanParajuli/blob/main/docs/projects/Module_1_Downloading_DEM_OpenTopography.ipynb",
+     tools: [Python, GeoPandas, Rasterio], areas: [spatial_coding, data_integration, domain_water_hydrology],
+     blurb: "Get Copernicus GLO-30 elevation, clip it to a boundary and make a hillshade."}
+  - {id: nb_stack, title: "A tour of the Python geospatial stack", kind: notebook, source: sujan_projects, level: Beginner,
+     url: "https://sujanparajuli-gisp.github.io/SujanParajuli/projects/Module_1_Ex02_Geospatial_Libraries/",
+     colab: "https://colab.research.google.com/github/SujanParajuli-GISP/SujanParajuli/blob/main/docs/projects/Module_1_Ex02_Geospatial_Libraries.ipynb",
+     tools: [Python, GeoPandas, xarray], areas: [spatial_coding, data_engineering_cloud],
+     blurb: "Meet the main geospatial libraries working together on open data."}
+  - {id: nb_vector, title: "Vector processing with GeoPandas", kind: notebook, source: sujan_projects, level: Beginner,
+     url: "https://sujanparajuli-gisp.github.io/SujanParajuli/projects/Module_1_Ex04_Vector_Processing/",
+     colab: "https://colab.research.google.com/github/SujanParajuli-GISP/SujanParajuli/blob/main/docs/projects/Module_1_Ex04_Vector_Processing.ipynb",
+     tools: [Python, GeoPandas, Census], areas: [spatial_coding, spatial_analysis_modeling, data_integration, domain_urban_planning],
+     blurb: "Joins, overlays and summaries on census data - the core of everyday GIS analysis."}
+  - {id: nb_raster, title: "Raster processing: DEM terrain and Sentinel-2 NBR", kind: notebook, source: sujan_projects, level: Intermediate,
+     url: "https://sujanparajuli-gisp.github.io/SujanParajuli/projects/Module_1_Ex03_Raster_Processing/",
+     colab: "https://colab.research.google.com/github/SujanParajuli-GISP/SujanParajuli/blob/main/docs/projects/Module_1_Ex03_Raster_Processing.ipynb",
+     tools: [Python, Rasterio, Sentinel-2], areas: [remote_sensing, spatial_analysis_modeling, domain_agriculture_forestry, domain_emergency_humanitarian_health],
+     blurb: "Slope, aspect, hillshade and the Normalized Burn Ratio from Sentinel-2."}
+  - {id: nb_folium, title: "Interactive web maps with Folium", kind: notebook, source: sujan_projects, level: Intermediate,
+     url: "https://sujanparajuli-gisp.github.io/SujanParajuli/projects/Module_1_Ex05_Folium_Interactive_Maps/",
+     colab: "https://colab.research.google.com/github/SujanParajuli-GISP/SujanParajuli/blob/main/docs/projects/Module_1_Ex05_Folium_Interactive_Maps.ipynb",
+     tools: [Python, Folium, OSRM], areas: [web_gis_development, cartography_design, stakeholder],
+     blurb: "Layers, routing, heatmaps and clusters exported as shareable HTML maps."}
+  - {id: proj_riskatlas, title: "Nepal Hydro-Climatic Risk Atlas (live Streamlit app)", kind: project, source: sujan_projects, level: Advanced,
+     url: "https://sujanparajuli-gisp.github.io/SujanParajuli/projects/risk-atlas/",
+     tools: [Python, Earth Engine, ML, SHAP, Streamlit], areas: [geoai_ml, web_gis_development, domain_water_hydrology, domain_emergency_humanitarian_health],
+     blurb: "A full example: flood and groundwater risk modelling published as a dashboard. Read it to see what a strong portfolio project looks like."}
+  - {id: proj_rs_program, title: "Remote Sensing with Python - three-course program", kind: course, source: sujan_projects, level: Intermediate,
+     url: "https://sujanparajuli-gisp.github.io/SujanParajuli/projects/rs-gis-course/",
+     tools: [Python, Earth Engine, ML], areas: [remote_sensing, geoai_ml], availability: "On request",
+     blurb: "9 units, 60 lecture decks and 20 Colab labs. Contact Sujan for access."}
+  - {id: proj_geodb, title: "Geodatabase management for backend GIS developers", kind: course, source: sujan_projects, level: Intermediate,
+     url: "https://sujanparajuli-gisp.github.io/SujanParajuli/projects/geodatabase-course/",
+     tools: [PostGIS, SQL, FastAPI], areas: [enterprise_gis, data_integration, web_gis_development], availability: "On request",
+     blurb: "13 Colab notebooks plus a FastAPI capstone on spatial databases."}
+  - {id: proj_modelbuilder, title: "ModelBuilder-style GIS labs recreated in Python", kind: tutorial, source: sujan_projects, level: Beginner,
+     url: "https://sujanparajuli-gisp.github.io/SujanParajuli/projects/gis-modelbuilder-python/",
+     tools: [GeoPandas, Rasterio, Folium], areas: [enterprise_gis, spatial_analysis_modeling, spatial_coding], availability: "On request",
+     blurb: "Move from ArcGIS ModelBuilder workflows to scripted Python workflows."}
+  - {id: proj_rs100, title: "100 remote sensing applications", kind: project, source: sujan_projects, level: Intermediate,
+     url: "https://sujanparajuli-gisp.github.io/SujanParajuli/projects/rs-100-applications/",
+     tools: [Python, PostGIS, FastAPI], areas: [remote_sensing, domain_environmental, domain_agriculture_forestry, domain_defense_intel], availability: "On request",
+     blurb: "One application per use case; good for choosing a domain to specialise in."}
+
+  # ---------- Sujan's resources page: data, tools, libraries, courses ----------
+  - {id: res_desktop_gis, title: "QGIS - free desktop GIS (and plugin repository)", kind: tool, source: sujan_resources, level: Beginner,
+     url: "https://qgis.org/", tools: [QGIS], areas: [enterprise_gis, cartography_design, spatial_analysis_modeling],
+     blurb: "The open-source desktop GIS. Start here if you only know one GIS package."}
+  - {id: res_pylibs, title: "Python libraries for GIS & remote sensing (GeoPandas, Rasterio, Shapely, PySAL...)", kind: docs, source: sujan_resources, level: Beginner,
+     url: "https://geopandas.org/", tools: [GeoPandas, Rasterio, Shapely], areas: [spatial_coding, spatial_analysis_modeling, data_integration],
+     blurb: "Official docs of the core stack; see Sujan's Resources page for the full library list."}
+  - {id: res_autogis, title: "Automating GIS processes (University of Helsinki)", kind: course, source: sujan_resources, level: Beginner,
+     url: "https://autogis-site.readthedocs.io/", tools: [Python, GeoPandas], areas: [spatial_coding, spatial_analysis_modeling, data_integration],
+     blurb: "Free, step-by-step Python for geospatial analysis."}
+  - {id: res_pythongis, title: "Introduction to Python for geographic data analysis", kind: book, source: sujan_resources, level: Beginner,
+     url: "https://pythongis.org/", tools: [Python], areas: [spatial_coding, spatial_analysis_modeling],
+     blurb: "A free book covering Python foundations through spatial analysis."}
+  - {id: res_geods, title: "Geographic data science with Python", kind: book, source: sujan_resources, level: Advanced,
+     url: "https://geographicdata.science/book/", tools: [Python, PySAL], areas: [geoai_ml, spatial_analysis_modeling, research_academic],
+     blurb: "Spatial statistics and machine learning for geographic data."}
+  - {id: res_geog312, title: "GEOG 312 - Introduction to GIS programming", kind: course, source: sujan_resources, level: Beginner,
+     url: "https://geog-312.gishub.org/", tools: [Python], areas: [spatial_coding, web_gis_development],
+     blurb: "A university course in open notebooks."}
+  - {id: res_geog414, title: "GEOG 414 - Spatial data management", kind: course, source: sujan_resources, level: Intermediate,
+     url: "https://geog-414.gishub.org/", tools: [SQL, PostGIS, DuckDB], areas: [enterprise_gis, data_integration, data_engineering_cloud, domain_utilities_infrastructure],
+     blurb: "Databases for spatial data."}
+  - {id: res_duckdb, title: "DuckDB spatial book", kind: book, source: sujan_resources, level: Intermediate,
+     url: "https://duckdb.gishub.org/", tools: [DuckDB, SQL], areas: [data_engineering_cloud, data_integration, spatial_analysis_modeling],
+     blurb: "Fast spatial SQL without a database server."}
+  - {id: res_cartography, title: "GEOG 486 - Cartography and visualization (Penn State)", kind: course, source: sujan_resources, level: Intermediate,
+     url: "https://www.e-education.psu.edu/geog486/", tools: [Cartography], areas: [cartography_design, environmental_carto, stakeholder],
+     blurb: "Map design principles, symbolisation and communication."}
+  - {id: res_arset, title: "NASA ARSET - applied remote sensing training", kind: course, source: sujan_resources, level: Beginner,
+     url: "https://appliedsciences.nasa.gov/what-we-do/capacity-building/arset", tools: [Remote sensing],
+     areas: [remote_sensing, domain_environmental, domain_water_hydrology, domain_agriculture_forestry, domain_emergency_humanitarian_health],
+     blurb: "Free webinars on satellite data for land, water, air and disasters."}
+  - {id: res_gee_tut, title: "geemap tutorials (Earth Engine in Python)", kind: tutorial, source: sujan_resources, level: Intermediate,
+     url: "https://geemap.org/tutorials/", tools: [Earth Engine, geemap], areas: [remote_sensing, data_engineering_cloud, geoai_ml],
+     blurb: "Cloud-scale satellite analysis without downloading imagery."}
+  - {id: res_indices, title: "Spectral index database", kind: docs, source: sujan_resources, level: Beginner,
+     url: "https://www.indexdatabase.de/", tools: [Remote sensing], areas: [remote_sensing, domain_agriculture_forestry],
+     blurb: "Look up NDVI, NBR, NDWI and hundreds more, with formulas and sensors."}
+  - {id: res_sat_archives, title: "Satellite archives: Planetary Computer, Copernicus Data Space, EarthExplorer, STAC Index", kind: data, source: sujan_resources, level: Intermediate,
+     url: "https://planetarycomputer.microsoft.com/", tools: [STAC, Sentinel, Landsat], areas: [remote_sensing, data_engineering_cloud, data_integration],
+     blurb: "Where to find and stream imagery using STAC."}
+  - {id: res_lulc, title: "Land use / land cover datasets (ESA WorldCover and more)", kind: data, source: sujan_resources, level: Beginner,
+     url: "https://esa-worldcover.org/", tools: [LULC], areas: [domain_environmental, domain_agriculture_forestry, remote_sensing, domain_urban_planning],
+     blurb: "Global 10 m land-cover maps plus a list of alternatives."}
+  - {id: res_open_data, title: "Open geospatial data platforms (HDX, Natural Earth, OSM, Global Forest Watch)", kind: data, source: sujan_resources, level: Beginner,
+     url: "https://data.humdata.org/", tools: [Open data], areas: [data_integration, domain_emergency_humanitarian_health, domain_environmental, domain_urban_planning],
+     blurb: "Where to get dependable open data for projects and portfolios."}
+  - {id: res_hydro, title: "Hydrology data: GPM/IMERG, USGS NWIS, JRC Global Surface Water", kind: data, source: sujan_resources, level: Intermediate,
+     url: "https://global-surface-water.appspot.com/", tools: [Hydrology], areas: [domain_water_hydrology, remote_sensing],
+     blurb: "Water extent, rainfall and river-flow datasets."}
+  - {id: res_dem, title: "Elevation & terrain: OpenTopography, Copernicus DEM, 3DEP", kind: data, source: sujan_resources, level: Beginner,
+     url: "https://opentopography.org/", tools: [DEM, LiDAR], areas: [domain_water_hydrology, lidar_3d, surveying_geodesy, spatial_analysis_modeling],
+     blurb: "Download DEMs and point clouds for terrain work."}
+  - {id: res_bathy, title: "GEBCO gridded bathymetry", kind: data, source: sujan_resources, level: Intermediate,
+     url: "https://www.gebco.net/data-products-gridded-bathymetry-data", tools: [Bathymetry], areas: [domain_marine_ocean],
+     blurb: "The standard global ocean-depth grid."}
+  - {id: res_climate, title: "Climate data: CHIRPS, ERA5, WorldClim, NASA POWER", kind: data, source: sujan_resources, level: Intermediate,
+     url: "https://www.chc.ucsb.edu/data/chirps", tools: [Climate], areas: [domain_environmental, domain_agriculture_forestry, domain_water_hydrology],
+     blurb: "Rainfall and climate datasets used in risk and agriculture work."}
+  - {id: res_biodiv, title: "Biodiversity data: GBIF, Protected Planet, IUCN", kind: data, source: sujan_resources, level: Beginner,
+     url: "https://www.gbif.org/", tools: [Biodiversity], areas: [domain_environmental],
+     blurb: "Species occurrence and protected-area data."}
+  - {id: res_wayback, title: "Historical imagery: Esri Wayback, NASA Worldview, Google Earth Pro", kind: tool, source: sujan_resources, level: Beginner,
+     url: "https://livingatlas.arcgis.com/wayback/", tools: [Imagery], areas: [domain_defense_intel, remote_sensing],
+     blurb: "Compare imagery across dates - the basis of change detection."}
+  - {id: res_lidar_noaa, title: "Introduction to lidar (NOAA Digital Coast)", kind: course, source: sujan_resources, level: Beginner,
+     url: "https://coast.noaa.gov/digitalcoast/training/intro-lidar.html", tools: [LiDAR], areas: [lidar_3d, surveying_geodesy, domain_marine_ocean],
+     blurb: "A short, practical introduction to airborne lidar."}
+  - {id: res_lidar_rock, title: "Mastering LiDAR data processing (ROCK Academy)", kind: course, source: sujan_resources, level: Intermediate,
+     url: "https://academy.rockrobotic.com/p/mastering-lidar-data-processing", tools: [LiDAR, PDAL, CloudCompare], areas: [lidar_3d, photogrammetry_uav, surveying_geodesy],
+     blurb: "Point-cloud processing workflows."}
+  - {id: res_uas, title: "UAS-based mapping and laser scanning", kind: course, source: sujan_resources, level: Intermediate,
+     url: "https://www.classcentral.com/course/uas-based-mapping-laser-scanning-52891", tools: [UAV, Photogrammetry], areas: [photogrammetry_uav, surveying_geodesy, lidar_3d],
+     blurb: "Drone mapping and scanning fundamentals."}
+  - {id: res_odm, title: "OpenDroneMap documentation", kind: docs, source: sujan_resources, level: Beginner,
+     url: "https://docs.opendronemap.org/", tools: [OpenDroneMap], areas: [photogrammetry_uav],
+     blurb: "Free photogrammetry from drone photos (one of the UAV tools listed on Sujan's portfolio)."}
+  - {id: res_census, title: "Analyzing US Census data", kind: book, source: sujan_resources, level: Intermediate,
+     url: "https://walker-data.com/census-r/", tools: [R, Census], areas: [domain_urban_planning, spatial_analysis_modeling, data_integration],
+     blurb: "Demographic mapping and analysis workflows."}
+  - {id: res_unspider, title: "UN-SPIDER recommended practices", kind: tutorial, source: sujan_resources, level: Intermediate,
+     url: "https://www.un-spider.org/advisory-support/recommended-practices", tools: [Disaster mapping],
+     areas: [domain_emergency_humanitarian_health, remote_sensing, domain_water_hydrology],
+     blurb: "Step-by-step practices for floods, fires and other disasters."}
+  - {id: res_dl_techniques, title: "Satellite image deep learning techniques", kind: repo, source: sujan_resources, level: Advanced,
+     url: "https://github.com/satellite-image-deep-learning/techniques", tools: [Deep learning], areas: [geoai_ml, remote_sensing],
+     blurb: "A curated map of deep-learning methods for satellite imagery."}
+  - {id: res_model_hubs, title: "GeoAI model hubs: Hugging Face, PyTorch Hub, Source Cooperative", kind: tool, source: sujan_resources, level: Advanced,
+     url: "https://huggingface.co/models", tools: [Pretrained models], areas: [geoai_ml],
+     blurb: "Find pre-trained models and datasets to adapt rather than train from scratch."}
+  - {id: res_sw_carpentry, title: "Software Carpentry lessons (Git, shell, Python, SQL)", kind: course, source: sujan_resources, level: Beginner,
+     url: "https://software-carpentry.org/lessons/", tools: [Git, SQL, Python], areas: [spatial_coding, web_gis_development, project_leadership, data_engineering_cloud],
+     blurb: "The professional-habits layer: version control, scripting and databases."}
+  - {id: res_cheats, title: "Cheat sheets: Python, pandas, NumPy, scikit-learn, Git", kind: docs, source: sujan_resources, level: Beginner,
+     url: "https://www.pythoncheatsheet.org/", tools: [Python], areas: [spatial_coding, geoai_ml],
+     blurb: "Quick references while you practise."}
+  - {id: res_publications, title: "Sujan's publications (examples of research write-ups)", kind: docs, source: sujan_projects, level: Advanced,
+     url: "https://sujanparajuli-gisp.github.io/SujanParajuli/publications/", tools: [Research], areas: [research_academic],
+     blurb: "See how peer-reviewed geospatial work is presented."}
+
+  # ---------- Sujan's GitHub: repositories worth studying ----------
+  - {id: gh_samgeo, title: "segment-geospatial (SAM for imagery)", kind: repo, source: sujan_github, level: Advanced,
+     url: "https://github.com/SujanParajuli-GISP/segment-geospatial", tools: [SAM, PyTorch], areas: [geoai_ml, remote_sensing],
+     blurb: "Segment objects in satellite and aerial images with the Segment Anything Model."}
+  - {id: gh_arcgis_api, title: "ArcGIS API for Python samples", kind: repo, source: sujan_github, level: Intermediate,
+     url: "https://github.com/SujanParajuli-GISP/arcgis-python-api", tools: [ArcGIS, Python], areas: [enterprise_gis, spatial_coding, web_gis_development, domain_utilities_infrastructure],
+     blurb: "Automate ArcGIS Online / Enterprise with Python."}
+  - {id: gh_workshop, title: "Open-source geospatial cloud workshop", kind: repo, source: sujan_github, level: Intermediate,
+     url: "https://github.com/SujanParajuli-GISP/workshop-open-source-geospatial", tools: [Jupyter, STAC, Cloud], areas: [data_engineering_cloud, spatial_coding, remote_sensing],
+     blurb: "A cloud-native geospatial workflow end to end."}
+  - {id: gh_wildfire, title: "Wildfire risk forecast (FIRMS + LightGBM + Streamlit)", kind: repo, source: sujan_github, level: Intermediate,
+     url: "https://github.com/SujanParajuli-GISP/wildfire-risk-forecast", tools: [LightGBM, Streamlit], areas: [geoai_ml, domain_emergency_humanitarian_health, domain_agriculture_forestry],
+     blurb: "Next-day fire risk as a small deployed app."}
+  - {id: gh_rag, title: "Geospatial RAG for remote sensing", kind: repo, source: sujan_github, level: Advanced,
+     url: "https://github.com/SujanParajuli-GISP/geospatial-rag_ai_for_Remote_sensing_RAG", tools: [RAG, LLM], areas: [geoai_ml, remote_sensing],
+     blurb: "Retrieval-augmented question answering over remote-sensing knowledge."}
+  - {id: gh_pointcloud, title: "Semantic 3D point-cloud classification", kind: repo, source: sujan_github, level: Advanced,
+     url: "https://github.com/SujanParajuli-GISP/semantic3d-pointcloud-classification", tools: [Deep learning, Point clouds], areas: [lidar_3d, geoai_ml],
+     blurb: "Classify LiDAR / 3D scenes with machine learning."}
+  - {id: gh_carbon, title: "Forest carbon estimation with LiDAR (Earth Engine)", kind: repo, source: sujan_github, level: Advanced,
+     url: "https://github.com/SujanParajuli-GISP/GEE_MediumBlog_Logic_ForestCarbon_Estimation_with_LiDAR", tools: [Earth Engine, LiDAR], areas: [lidar_3d, domain_agriculture_forestry, domain_environmental, remote_sensing],
+     blurb: "Combine airborne LiDAR with satellite embeddings to estimate biomass."}
+  - {id: gh_basemaps, title: "Cloud-free country basemaps from Sentinel-2", kind: repo, source: sujan_github, level: Intermediate,
+     url: "https://github.com/SujanParajuli-GISP/solafune_country_basemaps", tools: [Sentinel-2, Python], areas: [remote_sensing, data_engineering_cloud],
+     blurb: "Build mosaics from many satellite scenes."}
+  - {id: gh_gee_tut, title: "Google Earth Engine tutorials (JavaScript and Python)", kind: repo, source: sujan_github, level: Beginner,
+     url: "https://github.com/SujanParajuli-GISP/GoogleEarthEngine_tutorials", tools: [Earth Engine], areas: [remote_sensing, data_engineering_cloud],
+     blurb: "Beginner-friendly Earth Engine examples."}
+  - {id: gh_ml_course, title: "Machine learning course notebooks", kind: repo, source: sujan_github, level: Intermediate,
+     url: "https://github.com/SujanParajuli-GISP/MachineLearningCourse", tools: [scikit-learn], areas: [geoai_ml],
+     blurb: "Graduate-level ML in Jupyter."}
+  - {id: gh_geostats, title: "GeostatsPy demos (spatial statistics)", kind: repo, source: sujan_github, level: Advanced,
+     url: "https://github.com/SujanParajuli-GISP/GeostatsPyDemos", tools: [GeostatsPy], areas: [spatial_analysis_modeling, domain_geology_energy, geoai_ml],
+     blurb: "Variograms, kriging and simulation - the base of geostatistics for geology and mining."}
+  - {id: gh_dataviz, title: "Python data visualisation for the web", kind: repo, source: sujan_github, level: Beginner,
+     url: "https://github.com/SujanParajuli-GISP/python-dataviz-web", tools: [Python, Jupyter], areas: [cartography_design, web_gis_development],
+     blurb: "Charts and maps for the web."}
+  - {id: gh_spark, title: "Real-estate analytics with Apache Spark", kind: repo, source: sujan_github, level: Advanced,
+     url: "https://github.com/SujanParajuli-GISP/real-estate-spark-analytics", tools: [PySpark], areas: [data_engineering_cloud, geoai_ml],
+     blurb: "Scalable data pipelines and models."}
+  - {id: gh_roadmap, title: "Developer roadmaps", kind: repo, source: sujan_github, level: Beginner,
+     url: "https://github.com/SujanParajuli-GISP/developer-roadmap", tools: [Career], areas: [web_gis_development, project_leadership],
+     blurb: "Role-based learning roadmaps for developers."}
+
+  # ---------- Spatial Thoughts courses (structure reference; also listed in Sujan's resources) ----------
+  - {id: st_intro_qgis, title: "Introduction to QGIS", kind: course, source: spatialthoughts, level: Beginner,
+     url: "https://spatialthoughts.com/courses/introduction-to-qgis/", tools: [QGIS], areas: [enterprise_gis, cartography_design, spatial_analysis_modeling],
+     blurb: "Hands-on QGIS from data loading to map layouts."}
+  - {id: st_adv_qgis, title: "Advanced QGIS", kind: course, source: spatialthoughts, level: Intermediate,
+     url: "https://spatialthoughts.com/courses/advanced-qgis/", tools: [QGIS], areas: [enterprise_gis, spatial_analysis_modeling, data_integration],
+     blurb: "Automation, modelling and advanced analysis in QGIS."}
+  - {id: st_python, title: "Python foundation for spatial analysis", kind: course, source: spatialthoughts, level: Beginner,
+     url: "https://spatialthoughts.com/courses/python-foundation-for-spatial-analysis/", tools: [Python], areas: [spatial_coding, spatial_analysis_modeling],
+     blurb: "Python for working with spatial data."}
+  - {id: st_rs_cloud, title: "Cloud-native remote sensing with Python", kind: course, source: spatialthoughts, level: Intermediate,
+     url: "https://spatialthoughts.com/courses/python-remote-sensing/", tools: [Python, STAC], areas: [remote_sensing, data_engineering_cloud],
+     blurb: "Process satellite imagery in the cloud with open tools."}
+  - {id: st_agentic, title: "Agentic coding for geospatial", kind: course, source: spatialthoughts, level: Intermediate,
+     url: "https://spatialthoughts.com/courses/agentic-coding-geospatial/", tools: [AI coding], areas: [spatial_coding, web_gis_development, geoai_ml],
+     blurb: "Use AI coding agents to build geospatial workflows."}
+  - {id: st_portfolio, title: "Building your geospatial portfolio website", kind: course, source: spatialthoughts, level: Beginner,
+     url: "https://spatialthoughts.com/courses/geospatial-portfolio-workshop/", tools: [GitHub Pages], areas: [stakeholder, research_academic, project_leadership],
+     blurb: "Show your work: a portfolio is evidence an employer can check."}
+
+  # ---------- Geospatial Skills Catalog (isaac.earth): modern cloud-native tooling workflows ----------
+  - {id: gsk_gdal, title: "GDAL command-line workflows", kind: tool, source: isaac_skills, level: Beginner,
+     url: "https://isaac.earth/geospatial-skills/skills/gdal/", tools: [GDAL], areas: [enterprise_gis, spatial_coding, data_integration, remote_sensing],
+     blurb: "Raster and vector processing from the command line - the engine under QGIS, rasterio and GeoPandas."}
+  - {id: gsk_geoparquet_validation, title: "GeoParquet: inspect, validate, optimise", kind: tool, source: isaac_skills, level: Intermediate,
+     url: "https://isaac.earth/geospatial-skills/skills/geoparquet-validation/", tools: [GeoParquet], areas: [data_engineering_cloud, data_integration],
+     blurb: "Modern columnar vector format for cloud analytics."}
+  - {id: gsk_geozarr, title: "GeoZarr: georeferenced array stores", kind: tool, source: isaac_skills, level: Advanced,
+     url: "https://isaac.earth/geospatial-skills/skills/geozarr/", tools: [Zarr], areas: [data_engineering_cloud, remote_sensing],
+     blurb: "Author and validate Zarr stores for multi-dimensional earth data."}
+  - {id: gsk_zarr_multiscales, title: "Zarr multiscale pyramids", kind: tool, source: isaac_skills, level: Advanced,
+     url: "https://isaac.earth/geospatial-skills/skills/zarr-multiscales/", tools: [Zarr], areas: [data_engineering_cloud],
+     blurb: "Build fast-to-view pyramids inside Zarr stores."}
+  - {id: gsk_tessera, title: "TESSERA satellite embeddings", kind: tool, source: isaac_skills, level: Advanced,
+     url: "https://isaac.earth/geospatial-skills/skills/tessera/", tools: [Embeddings], areas: [geoai_ml, remote_sensing],
+     blurb: "Download pre-computed satellite embeddings and use them as features instead of training from raw imagery."}
+  - {id: gsk_detect_objects, title: "Detect objects with pre-trained models", kind: tool, source: isaac_skills, level: Advanced,
+     url: "https://isaac.earth/geospatial-skills/skills/detect-objects/", tools: [Object detection], areas: [geoai_ml, remote_sensing, domain_defense_intel],
+     blurb: "Run pre-trained detection models on satellite and aerial imagery."}
+  - {id: gsk_search_stac, title: "Search STAC and download Planetary Computer imagery", kind: tool, source: isaac_skills, level: Intermediate,
+     url: "https://isaac.earth/geospatial-skills/skills/search-stac/", tools: [STAC], areas: [remote_sensing, data_engineering_cloud, data_integration],
+     blurb: "Find and stream imagery programmatically with STAC."}
+  - {id: gsk_overture_data, title: "Overture Maps data: buildings, places, roads", kind: tool, source: isaac_skills, level: Intermediate,
+     url: "https://isaac.earth/geospatial-skills/skills/overture-data/", tools: [Overture], areas: [data_integration, domain_urban_planning, domain_utilities_infrastructure],
+     blurb: "Open global vector data for urban, utilities and infrastructure analysis."}
+  - {id: gsk_geospatial_viewers, title: "Geospatial viewers (raster, vector, terminal)", kind: tool, source: isaac_skills, level: Beginner,
+     url: "https://isaac.earth/geospatial-skills/skills/geospatial-viewers/", tools: [Viewers], areas: [cartography_design, spatial_coding],
+     blurb: "Quick ways to inspect data while you work."}
+  - {id: gsk_geospatial_frontend, title: "Map-centric web apps (MapLibre, DuckDB-WASM)", kind: tool, source: isaac_skills, level: Intermediate,
+     url: "https://isaac.earth/geospatial-skills/skills/geospatial-frontend/", tools: [MapLibre, DuckDB], areas: [web_gis_development, cartography_design],
+     blurb: "Scaffold interactive map demos and dashboards."}
+  - {id: gsk_pmtiles_pipeline, title: "PMTiles pipeline", kind: tool, source: isaac_skills, level: Advanced,
+     url: "https://isaac.earth/geospatial-skills/skills/pmtiles-pipeline/", tools: [PMTiles, tippecanoe], areas: [web_gis_development, data_engineering_cloud],
+     blurb: "Turn big layers into a single static tile archive for the web."}
+  - {id: gsk_parallel_geospatial, title: "Parallel geospatial processing at scale", kind: tool, source: isaac_skills, level: Advanced,
+     url: "https://isaac.earth/geospatial-skills/skills/parallel-geospatial/", tools: [Parallel], areas: [data_engineering_cloud, spatial_coding],
+     blurb: "Speed up continental-scale vector and raster operations."}
+  - {id: gsk_portolan_cli, title: "Publish cloud-native STAC catalogs (Portolan)", kind: tool, source: isaac_skills, level: Advanced,
+     url: "https://isaac.earth/geospatial-skills/skills/portolan-cli/", tools: [STAC, Portolan], areas: [data_engineering_cloud, data_integration],
+     blurb: "Document and share your data the way the cloud-native community does."}
+
+# YouTube channels listed on Sujan's Resources page (handle links are direct; the rest open a YouTube search)
+channels:
+  - {id: yt_giswqs, name: "Open Geospatial Solutions (Qiusheng Wu)", url: "https://www.youtube.com/@giswqs",
+     areas: [geoai_ml, remote_sensing, spatial_coding, web_gis_development, data_engineering_cloud]}
+  - {id: yt_st, name: "Spatial Thoughts (Ujaval Gandhi)", url: "https://www.youtube.com/@SpatialThoughts",
+     areas: [enterprise_gis, spatial_coding, remote_sensing, cartography_design, spatial_analysis_modeling]}
+  - {id: yt_hans, name: "Hans van der Kwast", url: "https://www.youtube.com/@HansvanderKwast",
+     areas: [remote_sensing, enterprise_gis, domain_water_hydrology, spatial_analysis_modeling]}
+  - {id: yt_john, name: "Adventures in Mapping (John Nelson)", url: "https://www.youtube.com/@AdventuresinMapping",
+     areas: [cartography_design, environmental_carto, stakeholder]}
+  - {id: yt_gw, name: "Geospatial World", url: "https://www.youtube.com/@GeospatialWorld",
+     areas: [project_leadership, domain_utilities_infrastructure, domain_defense_intel, domain_urban_planning, domain_geology_energy, domain_marine_ocean]}
+  - {id: yt_milos, name: "Milos Makes Maps (search)", url: "https://www.youtube.com/results?search_query=Milos+Makes+Maps",
+     areas: [cartography_design, environmental_carto]}
+  - {id: yt_klas, name: "Klas Karlsson - QGIS (search)", url: "https://www.youtube.com/results?search_query=Klas+Karlsson+QGIS",
+     areas: [enterprise_gis, cartography_design]}
+  - {id: yt_hatari, name: "Hatari Labs (search)", url: "https://www.youtube.com/results?search_query=Hatari+Labs",
+     areas: [spatial_coding, remote_sensing, geoai_ml]}
+  - {id: yt_krishna, name: "Krishna Lodha (search)", url: "https://www.youtube.com/results?search_query=Krishna+Lodha+GIS",
+     areas: [enterprise_gis, spatial_coding]}
+
+# One YouTube search per skill area (generated links; these are searches, not endorsed videos)
+youtube_queries:
+  enterprise_gis: "ArcGIS Enterprise geodatabase administration tutorial"
+  spatial_coding: "Python GeoPandas spatial analysis tutorial"
+  data_integration: "GIS data integration ETL tutorial"
+  environmental_carto: "environmental mapping tutorial QGIS"
+  stakeholder: "presenting GIS results to stakeholders"
+  remote_sensing: "Sentinel-2 remote sensing Python tutorial"
+  geoai_ml: "GeoAI machine learning satellite imagery tutorial"
+  web_gis_development: "web GIS development Leaflet MapLibre tutorial"
+  data_engineering_cloud: "cloud native geospatial STAC COG tutorial"
+  photogrammetry_uav: "drone photogrammetry OpenDroneMap tutorial"
+  lidar_3d: "LiDAR point cloud processing PDAL tutorial"
+  surveying_geodesy: "GNSS surveying coordinate reference systems tutorial"
+  cartography_design: "cartography map design principles tutorial"
+  spatial_analysis_modeling: "spatial analysis modeling suitability tutorial"
+  domain_environmental: "GIS environmental analysis tutorial"
+  domain_urban_planning: "GIS urban planning transportation tutorial"
+  domain_utilities_infrastructure: "utility network GIS tutorial"
+  domain_agriculture_forestry: "remote sensing agriculture forestry tutorial"
+  domain_water_hydrology: "hydrology flood modeling GIS tutorial"
+  domain_emergency_humanitarian_health: "GIS disaster response humanitarian mapping tutorial"
+  domain_defense_intel: "GEOINT imagery analysis introduction"
+  domain_marine_ocean: "bathymetry hydrographic GIS tutorial"
+  domain_geology_energy: "GIS geology mining geostatistics tutorial"
+  project_leadership: "managing GIS projects and teams"
+  research_academic: "writing a geospatial research paper"
+
+# Career learning paths (structure modelled on spatialthoughts.com/learning-paths; steps point at the catalog above)
+# pillars: the three "essential geospatial skills" and how strongly each path builds them (High / Moderate / Light)
+pillars:
+  datasets: "Understanding geospatial datasets - finding, evaluating and choosing the right data"
+  tooling: "Use of modern tooling - scripting, cloud analysis, AI-assisted coding, building and deploying apps"
+  ai: "Applying and adapting AI models - pre-trained models, embeddings, adapting general models"
+
+paths:
+  - id: gis_analyst
+    title: GIS Analyst
+    profiles: [gis_analyst, environmental_gis, urban_planning_gis, utilities_gis, hydrology_flood_gis, emergency_humanitarian_gis]
+    summary: "Core desktop GIS, solid data judgement, then enough Python to automate your work."
+    pillars: {datasets: High, tooling: Moderate, ai: Light}
+    steps: [st_intro_qgis, res_open_data, nb_vector, nb_dem, st_adv_qgis, proj_modelbuilder, nb_folium, st_portfolio]
+  - id: remote_sensing_analyst
+    title: Remote Sensing Analyst
+    profiles: [remote_sensing_analyst, geoint_imagery_analyst, agriculture_forestry_gis]
+    summary: "Imagery fundamentals, then scripted, cloud-scale analysis."
+    pillars: {datasets: High, tooling: High, ai: Moderate}
+    steps: [res_arset, res_indices, nb_raster, res_sat_archives, gsk_search_stac, st_python, res_gee_tut, st_rs_cloud, gsk_tessera, gh_basemaps, proj_riskatlas]
+  - id: spatial_data_scientist
+    title: Spatial Data Scientist
+    profiles: [geospatial_data_scientist, research_scientist]
+    summary: "Python first, then cloud data, machine learning and adapting pre-trained models."
+    pillars: {datasets: Moderate, tooling: High, ai: High}
+    steps: [st_python, nb_stack, res_geods, st_agentic, st_rs_cloud, gh_ml_course, res_dl_techniques, gsk_tessera, gsk_detect_objects, gh_samgeo, res_model_hubs, proj_riskatlas]
+  - id: gis_developer
+    title: GIS Developer
+    profiles: [gis_developer]
+    summary: "Programming habits, spatial databases, web maps and deployed apps."
+    pillars: {datasets: Light, tooling: High, ai: Light}
+    steps: [st_python, res_sw_carpentry, res_geog312, nb_folium, res_geog414, proj_geodb, gh_arcgis_api, gsk_geospatial_frontend, st_agentic, proj_riskatlas]
+  - id: geospatial_data_engineer
+    title: Geospatial Data Engineer
+    profiles: [geospatial_data_engineer]
+    summary: "Spatial SQL, cloud-native formats and scalable pipelines."
+    pillars: {datasets: Moderate, tooling: High, ai: Light}
+    steps: [st_python, gsk_gdal, res_geog414, res_duckdb, gsk_geoparquet_validation, gsk_search_stac, gh_workshop, st_rs_cloud, gsk_geozarr, gsk_pmtiles_pipeline, gh_spark]
+  - id: surveyor_photogrammetrist
+    title: Surveyor / UAV & LiDAR Specialist
+    profiles: [surveyor_photogrammetrist]
+    summary: "Positioning and mapping fundamentals, then drone photogrammetry and point clouds."
+    pillars: {datasets: Moderate, tooling: Moderate, ai: Light}
+    steps: [res_dem, res_lidar_noaa, res_odm, res_uas, res_lidar_rock, gh_carbon, gh_pointcloud]
+  - id: cartographer
+    title: Cartographer / Map Designer
+    profiles: [cartographer]
+    summary: "Design principles first, then QGIS production skills and interactive maps."
+    pillars: {datasets: Moderate, tooling: Moderate, ai: Light}
+    steps: [st_intro_qgis, res_cartography, nb_folium, gh_dataviz, st_portfolio]
+  - id: gis_manager
+    title: GIS Manager / Team Lead
+    profiles: [gis_manager, geology_energy_gis, marine_hydrographic_gis]
+    summary: "Broaden technically, then show leadership and communication through visible work."
+    pillars: {datasets: High, tooling: Moderate, ai: Light}
+    steps: [st_intro_qgis, res_geog414, res_sw_carpentry, gh_roadmap, st_portfolio]

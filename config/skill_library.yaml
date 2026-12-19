@@ -331,7 +331,7 @@ areas:
       - {t: "etl", p: 3, a: ["elt", "data pipeline*", "pipelines", "data ingestion", "ingest*", "batch processing", "orchestrat*", "airflow", "prefect", "dagster", "nifi", "dbt"]}
       - {t: "fme", p: 2, a: ["safe software", "fme server", "talend", "informatica", "ssis", "azure data factory"]}
       - {t: "aws", p: 3, a: ["amazon web services", "s3", "ec2", "lambda", "azure", "gcp", "google cloud", "cloud platform*", "cloud-native", "cloud infrastructure", "cloudformation"]}
-      - {t: "cloud-optimized geotiff", p: 3, a: ["cog", "stac", "zarr", "geoparquet", "parquet", "flatgeobuf", "pmtiles", "netcdf", "hdf5", "data cube*", "openeo", "planetary computer"]}
+      - {t: "cloud-optimized geotiff", p: 3, a: ["cog", "stac", "zarr", "geoparquet", "parquet", "flatgeobuf", "pmtiles", "netcdf", "hdf5", "data cube*", "openeo", "planetary computer", "geozarr", "duckdb", "overture maps"]}
       - {t: "spark", p: 3, a: ["apache sedona", "sedona", "databricks", "dask", "hadoop", "big data", "bigquery", "snowflake", "redshift", "athena", "distributed", "terabyte*", "petabyte*"]}
       - {t: "postgis", p: 3, a: ["spatial database*", "geodatabase", "sql server", "oracle spatial", "database administration", "database design", "schema design", "query optimi*", "partition*", "replication"]}
       - {t: '\bsql\b', re: true, name: "SQL", p: 2}

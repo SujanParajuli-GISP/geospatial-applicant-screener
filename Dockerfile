@@ -17,5 +17,5 @@ ENV STREAMLIT_BROWSER_GATHER_USAGE_STATS=false \
     STREAMLIT_SERVER_HEADLESS=true
 EXPOSE 8501
 
-# Set APP_PASSWORD (and optionally ANTHROPIC_API_KEY) as environment variables / platform secrets.
+# Set EMPLOYER_INVITE_CODE, SCREENER_DB (on a mounted volume) and optionally ANTHROPIC_API_KEY as environment variables / platform secrets.
 CMD ["sh", "-c", "streamlit run streamlit_app.py --server.address=0.0.0.0 --server.port=${PORT:-8501}"]

@@ -56,7 +56,7 @@ Legend: ✅ done in this repo · ⬜ open/optional. Estimates are for one develo
 - [x] T-64 Result page: decision banner, threshold scale, reasoning, score math, gates, per-term tables, signals, flags — *M*
 - [x] T-65 Optional Claude second opinion with explicit consent and Rules-vs-Claude comparison — *S*
 - [x] T-66 Web tests (render, decisions, CSRF, bad uploads, deletion, no temp files left) — *S*
-- [x] T-67 Authentication for hosting: superseded by the Streamlit app's `APP_PASSWORD` gate (Phase 8); the Flask app stays local-only — *M*
+- [x] T-67 Authentication for hosting: superseded by account sign-in (T-88) (Phase 8); the Flask app stays local-only — *M*
 
 ## Phase 7 — Any geospatial role (v2)
 - [x] T-70 Rename to *Geospatial Applicant Screener* (folder, package `geospatial_screener`, UI, docs) — *S*
@@ -77,7 +77,8 @@ Legend: ✅ done in this repo · ⬜ open/optional. Estimates are for one develo
 - [x] T-83 `docs/DEPLOYMENT.md` (Streamlit Community Cloud, Hugging Face, containers, access control, compliance checklist) — *M*
 - [x] T-84 Headless Streamlit tests (pages, dashboard, board, detail view, JD flow, exports, blind bulk import, password gate) — *M*
 - [x] T-87 Dashboard redesign (Huntr-style): top nav, KPI dashboard, kanban pipeline, applicant detail with score ring and radar, export menu — *L*
-- [ ] T-85 **You:** push to GitHub, deploy, set `APP_PASSWORD`, restrict viewers, test with sample data before real applicants — *S (you)*
+- [x] T-88 Accounts, roles, consent, export/delete, lockout, recovery code (`accounts.py`, `accounts_ui.py`); job-seeker pages, learning catalog and plan; CRM-style restyle; `docs/SECURITY_PRIVACY.md`, `docs/PRODUCT_ROADMAP.md`
+- [ ] T-85 **You:** push to GitHub, deploy, set `EMPLOYER_INVITE_CODE`, use persistent storage for `SCREENER_DB`, restrict viewers, test with sample data before real applicants — *S (you)*
 - [ ] T-86 **You:** confirm with HR/legal the data-handling and AI-in-hiring requirements that apply (DEPLOYMENT.md §9) — *S (you)*
 
 ## Backlog (not in v1)

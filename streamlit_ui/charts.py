@@ -70,7 +70,7 @@ def ring(score: float, color: str, size: int = 120, stroke: int = 12, label: str
     off = c * (1 - max(0.0, min(100.0, score)) / 100)
     f = font or size * 0.27
     return (f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" style="flex:none">'
-            f'<circle cx="{size / 2}" cy="{size / 2}" r="{r}" fill="none" stroke="#eee9ff" stroke-width="{stroke}"/>'
+            f'<circle cx="{size / 2}" cy="{size / 2}" r="{r}" fill="none" stroke="#e3ecf6" stroke-width="{stroke}"/>'
             f'<circle cx="{size / 2}" cy="{size / 2}" r="{r}" fill="none" stroke="{color}" stroke-width="{stroke}" stroke-linecap="round" '
             f'stroke-dasharray="{c:.1f}" stroke-dashoffset="{off:.1f}" transform="rotate(-90 {size / 2} {size / 2})"/>'
             f'<text x="50%" y="{size * .53 if label else size * .58}" text-anchor="middle" font-size="{f:.0f}" font-weight="900" fill="{INK}">{score:.0f}</text>'
@@ -90,7 +90,7 @@ def donut(parts: list[tuple[str, float, str]], size: int = 170, center_label: st
             segs.append(f'<circle cx="{size / 2}" cy="{size / 2}" r="{r}" fill="none" stroke="{col}" stroke-width="{stroke}" '
                         f'stroke-dasharray="{max(0, frac * c - 3):.1f} {c:.1f}" stroke-dashoffset="{-acc * c:.1f}" transform="rotate(-90 {size / 2} {size / 2})"/>')
             acc += frac
-    base = f'<circle cx="{size / 2}" cy="{size / 2}" r="{r}" fill="none" stroke="#eee9ff" stroke-width="{stroke}"/>'
+    base = f'<circle cx="{size / 2}" cy="{size / 2}" r="{r}" fill="none" stroke="#e3ecf6" stroke-width="{stroke}"/>'
     mid = (f'<text x="50%" y="{size * .5}" text-anchor="middle" font-size="{size * .2:.0f}" font-weight="900" fill="{INK}">{int(total)}</text>'
            f'<text x="50%" y="{size * .5 + 18}" text-anchor="middle" font-size="11" font-weight="700" fill="{MUTED}">{esc(center_label)}</text>')
     return f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}">{base}{"".join(segs)}{mid}</svg>'
@@ -161,13 +161,13 @@ def stacked_bar(parts: list[tuple[str, float]], height: int = 16) -> str:
     key = "".join(f'<span style="display:inline-flex;align-items:center;gap:.35rem;margin:.2rem .9rem .2rem 0;font-size:.8rem;font-weight:700">'
                   f'<i style="width:10px;height:10px;border-radius:50%;background:{cols[i % len(cols)]};display:inline-block"></i>{esc(l)} <b>{w:g}%</b></span>'
                   for i, (l, w) in enumerate(parts))
-    return (f'<div style="display:flex;height:{height}px;border-radius:999px;overflow:hidden;gap:2px;background:#f1edff">{segs}</div>'
+    return (f'<div style="display:flex;height:{height}px;border-radius:999px;overflow:hidden;gap:2px;background:#e6f4ef">{segs}</div>'
             f'<div style="margin-top:.5rem">{key}</div>')
 
 
 def scale(score: float, hold: float, recommend: float, highly: float) -> str:
     sc = max(0, min(100, score))
-    return (f'<div style="position:relative;height:14px;border-radius:999px;overflow:hidden;background:#eee9ff;margin-top:.9rem">'
+    return (f'<div style="position:relative;height:14px;border-radius:999px;overflow:hidden;background:#e3ecf6;margin-top:.9rem">'
             f'<div style="position:absolute;left:0;width:{hold}%;height:100%;background:#fbc9c9"></div>'
             f'<div style="position:absolute;left:{hold}%;width:{recommend - hold}%;height:100%;background:#fde3ae"></div>'
             f'<div style="position:absolute;left:{recommend}%;width:{100 - recommend}%;height:100%;background:#b6ecd9"></div></div>'
@@ -190,3 +190,35 @@ def dim_bar_row(label: str, weight: float, raw: float, weighted: str = "", exclu
     return (f'<div class="gs-dimrow" style="opacity:{op}"><div class="n">{esc(label)}</div>'
             f'<div class="w">{weight:g}%</div><div class="b"><i style="width:{pct:.0f}%;background:{col}"></i></div>'
             f'<div class="v">{raw:g}<span style="color:{MUTED};font-weight:700">/10</span></div></div>')
+
+
+@as_img("width:100%;max-width:640px;display:block")
+def trend(values: list[float], color: str = VIOLET, width: int = 560, height: int = 150) -> str:
+    """Score history as a line with dots (0-100). One point draws a single dot."""
+    if not values:
+        return ""
+    pad_l, pad_r, pad_t, pad_b = 34, 14, 14, 24
+    w, h = width - pad_l - pad_r, height - pad_t - pad_b
+    xs = [pad_l + (w * i / (len(values) - 1) if len(values) > 1 else w / 2) for i in range(len(values))]
+    ys = [pad_t + h * (1 - max(0, min(100, v)) / 100) for v in values]
+    grid = "".join(f'<line x1="{pad_l}" x2="{width - pad_r}" y1="{pad_t + h * (1 - g / 100):.1f}" y2="{pad_t + h * (1 - g / 100):.1f}" stroke="{LINE}"/>'
+                   f'<text x="{pad_l - 6}" y="{pad_t + h * (1 - g / 100) + 4:.1f}" text-anchor="end" font-size="10" fill="{MUTED}">{g}</text>' for g in (0, 50, 100))
+    line = "" if len(values) < 2 else f'<polyline points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys))}" fill="none" stroke="{color}" stroke-width="3" stroke-linejoin="round"/>'
+    dots = "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="#fff" stroke="{color}" stroke-width="3"/>'
+                   f'<text x="{x:.1f}" y="{y - 10:.1f}" text-anchor="middle" font-size="11" font-weight="900" fill="{INK}">{v:.0f}</text>' for x, y, v in zip(xs, ys, values))
+    return f'<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}">{grid}{line}{dots}</svg>'
+
+
+def table(headers: list[str], rows: list[list]) -> str:
+    """CRM-style table: navy header. Cells are escaped; pass pre-built HTML via the Raw wrapper."""
+    def cell(c):
+        return c.html if isinstance(c, Raw) else esc(c)
+    head = "".join(f"<th>{esc(h)}</th>" for h in headers)
+    body = "".join("<tr>" + "".join(f"<td>{cell(c)}</td>" for c in r) + "</tr>" for r in rows)
+    return f'<table class="gs-table"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
+
+
+class Raw:
+    """Marks a string as already-safe HTML for table()."""
+    def __init__(self, html_: str):
+        self.html = html_

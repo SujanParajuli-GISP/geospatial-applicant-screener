@@ -6,8 +6,6 @@ import copy
 import streamlit as st
 import yaml
 
-from .auth import get_secret
-
 from geospatial_screener.config import list_profiles, load_library, rubric_from_profile
 
 DEFAULT_PRESET = "gis_analyst"
@@ -53,6 +51,3 @@ def profile() -> dict:
     ensure_profile()
     return st.session_state["profile"]
 
-
-def password_is_set() -> bool:
-    return bool(get_secret("APP_PASSWORD"))

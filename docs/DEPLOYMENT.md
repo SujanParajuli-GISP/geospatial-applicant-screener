@@ -28,7 +28,7 @@ visitor's browser session. Nothing about applicants is stored on the server.
 
 ```powershell
 pip install -r requirements.txt
-copy .streamlit\secrets.toml.example .streamlit\secrets.toml     # then edit APP_PASSWORD
+copy .streamlit\secrets.toml.example .streamlit\secrets.toml     # then edit EMPLOYER_INVITE_CODE
 streamlit run streamlit_app.py
 ```
 
@@ -57,25 +57,26 @@ You need a GitHub account and a Streamlit Community Cloud account (sign in at ht
    * **Secrets:** paste the contents of your secrets (see §4). Do this *before* the first deploy so the app is never
      briefly open without a password.
 5. Pick an **App URL** (subdomain) and click **Deploy**. The first build takes a few minutes while packages install.
-6. Open the app, sign in with your password, and run the sample data (`examples/` in the repository) to confirm it works.
+6. Open the app, create an account, sign in, and run the sample data (`examples/` in the repository) to confirm it works.
 
 **Updating:** push a commit to `main` and the app redeploys automatically. **Logs:** *Manage app* (bottom-right) → logs.
 **Sleep:** free apps sleep after a period of inactivity; the next visitor sees a "wake up" button and waits a few seconds.
 
-## 4. Secrets (password and optional Claude key)
+## 4. Secrets and settings
 
 In *App settings → Secrets* (TOML):
 
 ```toml
-APP_PASSWORD = "a-long-random-passphrase"
+EMPLOYER_INVITE_CODE = "a-long-random-code"      # employers need it to register (recommended while piloting)
+# ALLOW_SIGNUPS = "false"                          # close registration
+# SCREENER_DB = "/data/accounts.db"                # persistent path for the accounts database
 # Optional: enables the Claude second opinion. Use a key created for this app with a spending limit.
 ANTHROPIC_API_KEY = "sk-ant-..."
 ```
 
-* With `APP_PASSWORD` set, the app shows only a sign-in form until the password is entered (5 wrong tries per session,
-  then a lock until reload). Without it the sidebar shows a warning.
+* The app shows only the sign-in / register screen until a person signs in. Accounts live in SQLite (`SCREENER_DB`). **On free hosts the disk can be reset on restart** - use persistent storage for real use (see `docs/SECURITY_PRIVACY.md` §3).
 * Without `ANTHROPIC_API_KEY` the app runs fully on the offline rules engine and never contacts Anthropic.
-* Locally, the same names work as environment variables (`$env:APP_PASSWORD = "..."`).
+* Locally, the same names work as environment variables (`$env:EMPLOYER_INVITE_CODE = "..."`).
 * **Never** commit secrets; `.streamlit/secrets.toml` is in `.gitignore`.
 
 ## 5. Who can open the app
@@ -84,7 +85,7 @@ Use **both** layers for real applicant data:
 
 | Layer | How | Protects against |
 | --- | --- | --- |
-| App password | `APP_PASSWORD` secret (§4) | Anyone who guesses or is sent the URL |
+| Accounts + invite code | register/sign-in, `EMPLOYER_INVITE_CODE` (§4) | Anyone who is sent the URL |
 | Platform sharing | App → **Share** → set the app to private / specific viewers (they sign in with their email). Check the current options and limits for your plan on that screen | The page being reachable at all |
 
 Share the password through a different channel from the link, and rotate it (edit the secret, the app restarts) when a
@@ -112,17 +113,17 @@ colleague leaves the hiring panel.
    python_version: "3.12"
    ---
    ```
-3. Add `APP_PASSWORD` (and optionally `ANTHROPIC_API_KEY`) under *Settings → Variables and secrets*.
+3. Add `EMPLOYER_INVITE_CODE` (and optionally `ANTHROPIC_API_KEY`) under *Settings → Variables and secrets*.
 4. `packages.txt` is honoured, so OCR works.
 
 ## 8. Alternative: containers (Render, Railway, Fly.io, Google Cloud Run, Azure Container Apps, your own server)
 
 ```bash
 docker build -t geospatial-screener .
-docker run -p 8501:8501 -e APP_PASSWORD="a-long-random-passphrase" geospatial-screener
+docker run -p 8501:8501 -e EMPLOYER_INVITE_CODE="a-long-random-code" -e SCREENER_DB=/data/accounts.db -v screener-data:/data geospatial-screener
 ```
 
-Most platforms build the `Dockerfile` directly from your GitHub repository; set `APP_PASSWORD` (and optionally
+Most platforms build the `Dockerfile` directly from your GitHub repository; set `EMPLOYER_INVITE_CODE`, `SCREENER_DB` (and optionally
 `ANTHROPIC_API_KEY`) as environment variables / secrets, and the platform's `PORT` is picked up automatically.
 Put the service behind HTTPS (all of the platforms above do this by default). For stricter control (single sign-on,
 IP allow-lists, data residency) host it inside your organisation's cloud account or network.
@@ -147,7 +148,7 @@ IP allow-lists, data residency) host it inside your organisation's cloud account
 | Build fails on Python version | *App settings → Python version*: choose 3.12 |
 | Scanned PDFs show "needs_ocr" | Confirm `packages.txt` is in the repo root and the app was rebooted |
 | `.doc` files read badly | `antiword` comes from `packages.txt`; or ask applicants for `.docx`/PDF |
-| App shows "No access password is set" | Add `APP_PASSWORD` under Secrets and reboot |
+| Users disappear after a restart | The host reset local disk; point `SCREENER_DB` at persistent storage |
 | Claude option missing | Add `ANTHROPIC_API_KEY` under Secrets (the `anthropic` package is already in `requirements.txt`) |
 | Out-of-memory / app restarts during a batch | Split the upload into smaller batches, or run on your own machine or a larger container |
 | Results disappeared | By design: nothing is stored server-side. Download results before closing the tab |

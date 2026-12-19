@@ -123,7 +123,8 @@ Priority: **M** = must, **S** = should, **C** = could.
 |---|---|---|
 | F-80 | A Streamlit app offers: job criteria (preset / job description / custom), single-applicant evaluation with the full metrics view, and batch ranking of many files or one ZIP with downloads (Excel, CSV, report ZIP, summary). | M |
 | F-81 | The app is **stateless**: no server-side database; files processed in memory/temp space and discarded; results held only in the browser session. | M |
-| F-82 | Access control: `APP_PASSWORD` (Streamlit secrets or environment) gates the app; a visible warning when unset; guess limiting. Deployment documentation also covers platform-level viewer restrictions. | M |
+| F-82 | Access control: registration and sign-in with role-based pages (employer / job seeker); scrypt-hashed passwords, lockout, recovery code, idle timeout, consent record, data export and account deletion; optional employer invite code. Resume files are never stored. See `docs/SECURITY_PRIVACY.md`. | M |
+| F-85 | Job-seeker mode: resume check against a role or pasted posting; match score, per-area gaps, resume-writing fixes; learning plan with curated resources, career paths and YouTube searches; optional saved scores and progress tracker. | M |
 | F-83 | Deployable to Streamlit Community Cloud, Hugging Face Spaces, or any container host from this repository (requirements, system packages, Dockerfile, secrets example). | M |
 | F-84 | The Claude option appears only when a key is configured and requires a per-run privacy confirmation; batch Claude use is capped by a user-set maximum. | M |
 
