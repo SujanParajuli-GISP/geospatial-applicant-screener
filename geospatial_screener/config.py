@@ -177,7 +177,7 @@ def compile_terms(term_defs: list[dict]) -> list[Term]:
         is_re = bool(t.get("re"))
         frags = [term_regex(t["t"], is_re)] + [term_regex(a) for a in t.get("a", [])]
         pattern = re.compile("(?:" + "|".join(frags) + ")", re.IGNORECASE)
-        terms.append(Term(label=t["t"].replace("*", "") if not is_re else t.get("name", _regex_label(t["t"])),
+        terms.append(Term(label=t.get("name") or (_regex_label(t["t"]) if is_re else t["t"].replace("*", "")),
                           points=float(t["p"]), pattern=pattern))
     return terms
 

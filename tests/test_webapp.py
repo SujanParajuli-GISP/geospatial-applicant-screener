@@ -42,7 +42,7 @@ def test_strong_applicant_moves_forward_and_shows_metrics(client):
     page = client.get(r.headers["Location"]).get_data(as_text=True)
     assert "MOVES FORWARD" in page and "Priya Raman" in page
     for must_show in ("Score breakdown", "Why this decision", "Must-have checks", "Terms found and the points each earned",
-                      "Enterprise GIS &amp; Database Architecture", "arcgis enterprise", "Rubric pts", "Evidence points"):
+                      "Enterprise GIS &amp; Database Architecture", "ArcGIS Enterprise", "Rubric pts", "Evidence points"):
         assert must_show in page, must_show
     assert "ArcGIS Enterprise deployment" in page          # a quoted sentence from the resume
 
