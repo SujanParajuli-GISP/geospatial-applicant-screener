@@ -143,10 +143,10 @@ def check_view() -> None:
             '<div class="gs-sub" style="margin-bottom:1rem">The same evidence-based scoring employers use - but with advice on what to do about it.</div>')
     left, right = st.columns([5, 6], gap="large")
     with left:
-        st.html('<div class="gs-card"><div class="gs-cardhead">1 · Choose the role</div></div>')
+        st.html('<div class="gs-card head-only"><div class="gs-cardhead">1 · Choose the role</div></div>')
         prof, profile_id, role_title = _target_rubric()
     with right:
-        st.html('<div class="gs-card"><div class="gs-cardhead">2 · Add your documents</div></div>')
+        st.html('<div class="gs-card head-only"><div class="gs-cardhead">2 · Add your documents</div></div>')
         resume = st.file_uploader("Resume / CV (required)", type=DOC_TYPES, key="app_resume")
         c1, c2 = st.columns(2)
         cover = c1.file_uploader("Cover letter (optional)", type=DOC_TYPES, key="app_cover")

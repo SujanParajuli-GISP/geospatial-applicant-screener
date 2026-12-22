@@ -72,7 +72,3 @@ data/  output*/             your applicant files and results — git-ignored, ne
 ```bash
 python -m pytest -q
 ```
-
-## License
-
-Add a license of your choice before publishing (for example MIT).

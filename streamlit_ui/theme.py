@@ -137,6 +137,9 @@ table.gs-table tr:nth-child(even) td {{ background:#f8fbff; }}
 .gs-cardhead {{ margin:-1.05rem -1.25rem .9rem; padding:.7rem 1.25rem; background:#eef4fb; border-bottom:1px solid {LINE}; border-radius:18px 18px 0 0;
   font-weight:900; color:{INK}; }}
 
+.gs-card.head-only {{ padding:0; overflow:hidden; margin-bottom:.4rem; }}
+.gs-card.head-only .gs-cardhead {{ margin:0; border:0; border-radius:18px; }}
+
 /* sign-in / registration */
 .gs-auth-hero {{ background:linear-gradient(135deg,{INK} 0%,#1d5a7a 60%,{VIOLET} 130%); color:#fff; border-radius:22px; padding:2.2rem 2.2rem; min-height:430px; }}
 .gs-auth-hero h1 {{ color:#fff; font-size:2.3rem; line-height:1.08; margin:.5rem 0 1rem; }}

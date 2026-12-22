@@ -1,0 +1,39 @@
+1
+00:00:02,687 --> 00:00:08,955
+1. Create a free account - choose “Job seeker”
+
+2
+00:00:09,355 --> 00:00:12,725
+Save your one-time recovery code (no email needed)
+
+3
+00:00:13,125 --> 00:00:16,365
+2. Open “Check my resume”
+
+4
+00:00:16,765 --> 00:00:19,715
+3. Pick the target role - here: Remote Sensing Analyst
+
+5
+00:00:20,115 --> 00:00:25,245
+4. Upload your resume. Files are read in memory, never stored
+
+6
+00:00:25,644 --> 00:00:28,665
+5. Your match score + skill radar  (synthetic resume: 79/100)
+
+7
+00:00:29,065 --> 00:00:32,905
+Per-skill scores show exactly where you stand
+
+8
+00:00:33,305 --> 00:00:37,845
+6. Fix-it list: skills listed but never shown in use, missing evidence
+
+9
+00:00:38,245 --> 00:00:44,555
+7. Learning plan: tutorials, notebooks & videos for every gap
+
+10
+00:00:44,605 --> 00:00:49,605
+geospatial-applicant-screener.streamlit.app - free beta, open source
